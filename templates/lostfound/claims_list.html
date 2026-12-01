@@ -1,0 +1,27 @@
+{% extends "lostfound/base.html" %}
+{% block title %}Claims — KV Campus{% endblock %}
+
+{% block content %}
+<main class="wrap">
+  <p class="over">OWNERSHIP VERIFICATION</p>
+  <h1 class="disp h-lg" style="margin-top:6px;">CLAIMS &amp; CHALLENGES</h1>
+
+  <div style="margin-top:24px;display:grid;gap:14px;">
+    {% for c in claims %}
+      <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div>
+          <span class="badge badge-claimed">{{ c.get_status_display }}</span>
+          <span class="mono muted" style="margin-left:8px;">Score: {{ c.verification_score|floatformat:0 }}%</span>
+          <div style="font-size:18px;font-weight:700;margin-top:6px;">{{ c.item.title }}</div>
+          <div class="mono muted" style="margin-top:4px;">Claimant: {{ c.claimant.username }} · {{ c.created_at|date:"M d, H:i" }}</div>
+        </div>
+        <a href="{% url 'claim_verify' c.id %}" class="btn btn-out">Open Challenge</a>
+      </div>
+    {% empty %}
+      <div class="card-box">
+        <p class="muted">No claims submitted yet. Browse the <a href="{% url 'board' %}" style="color:var(--cobalt);">public board</a> to claim an item.</p>
+      </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

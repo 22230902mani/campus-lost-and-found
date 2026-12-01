@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KV Campus Lost &amp; Found</title>
+<meta name="description" content="KV runs campus lost and found intake, encrypted verification, trigram matching and OTP custody handover under one accountable team.">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2">
+<script>document.documentElement.classList.add('js-anim');</script>
+<style>
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2');
+}
+
+:root {
+  --ink: #111111;
+  --white: #ffffff;
+  --cobalt: #2f63ff;
+  --cobalt-hover: #1f4fe0;
+  --muted: #5d6270;
+  --muted-2: #6b6f78;
+  --wash: #eef2ff;
+  --periwinkle: #a9bcff;
+  --giant: #e9e9e9;
+  --hairline: #d9dbe0;
+  --uc: 1px;
+  --uv: 1px;
+  --us: 1px;
+  --u: 1px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: auto; }
+
+body {
+  background: var(--white);
+  color: var(--ink);
+  font-family: Archivo, system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.js-anim .ent { opacity: 0; }
+.js-anim.anim-done .ent { opacity: 1 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-anim .ent { opacity: 1 !important; }
+  .spd, .pill { transition: none !important; }
+}
+
+/* ── Section 1: Hero ── */
+.hwrap {
+  position: relative;
+  height: 165vh;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  background: var(--white);
+  z-index: 1;
+  overflow: hidden;
+}
+
+.sticky .hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.gwrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#globe {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hf {
+  position: absolute;
+  left: 0;
+  top: max(0px, calc((100vh - 900 * var(--uc)) / 2));
+  width: calc(1440 * var(--uc));
+  height: calc(900 * var(--uc));
+  z-index: 2;
+}
+
+.logo {
+  position: absolute;
+  left: calc(40 * var(--uc));
+  top: calc(36 * var(--uc));
+  width: calc(71 * var(--uc));
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.logo svg { display: block; width: 100%; height: auto; }
+
+.vnav {
+  position: absolute;
+  left: calc(218 * var(--uc));
+  top: calc(77 * var(--uc));
+  list-style: none;
+}
+
+.vnav a {
+  display: block;
+  padding: calc(6.1 * var(--uc)) 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: max(calc(13 * var(--uc)), 11px);
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.vnav a:hover { color: var(--cobalt); }
+
+.copy {
+  position: absolute;
+  left: calc(218 * var(--uc));
+  top: calc(294 * var(--uc));
+  width: calc(560 * var(--uc));
+}
+
+.over {
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: max(calc(19.2 * var(--uc)), 12px);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.hl {
+  margin-top: calc(7 * var(--uc));
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(114.3 * var(--uc));
+  line-height: 0.953;
+  letter-spacing: -0.004em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.hl .ln {
+  display: block;
+  white-space: nowrap;
+  will-change: transform, clip-path, opacity;
+}
+
+.lede {
+  margin-top: calc(21 * var(--uc));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: max(calc(18.2 * var(--uc)), 13px);
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: max(calc(418 * var(--uc)), 250px);
+}
+
+.btns {
+  margin-top: calc(19 * var(--uc));
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(15 * var(--uc));
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: max(calc(40 * var(--uc)), 34px);
+  padding: 0 max(calc(25 * var(--uc)), 16px);
+  border-radius: 999px;
+  border: 1.3px solid var(--cobalt);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: max(calc(12 * var(--uc)), 11px);
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-fill { background: var(--cobalt); color: var(--white); }
+.btn-fill:hover { background: var(--cobalt-hover); border-color: var(--cobalt-hover); }
+.btn-out { background: transparent; color: var(--cobalt); }
+.btn-out:hover { background: var(--cobalt); color: var(--white); }
+
+/* ── Horizon Glow ── */
+.hz {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
+}
+
+/* ── Section 2: Stats ── */
+.stats {
+  position: relative;
+  z-index: 3;
+  background: transparent;
+}
+
+.pin {
+  position: sticky;
+  top: min(0px, calc(100vh - 900 * var(--us)));
+  height: calc(900 * var(--us));
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ph {
+  position: absolute;
+  left: calc(64 * var(--us));
+  top: calc(93 * var(--us));
+  width: calc(440 * var(--us));
+  height: calc(236 * var(--us));
+  overflow: hidden;
+  background: #1d3b44;
+}
+
+.ph i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #1d3b44 url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85') 50% 50% / cover no-repeat;
+  will-change: transform;
+}
+
+.big {
+  position: absolute;
+  left: calc(64 * var(--us));
+  top: calc(383 * var(--us));
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(105 * var(--us));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.big .ln { display: block; white-space: nowrap; }
+
+.col {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-900 * var(--us));
+  height: calc((371 + 5 * 166 + 140) * var(--us));
+}
+
+.intro {
+  position: absolute;
+  left: calc(594 * var(--us));
+  top: calc(117 * var(--us));
+  width: calc(440 * var(--us));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: max(calc(17.9 * var(--us)), 12.5px);
+  line-height: 1.36;
+  color: var(--muted-2);
+}
+
+.intro p + p { margin-top: calc(24 * var(--us)); }
+
+.intro-links {
+  margin-top: calc(22 * var(--us));
+  display: flex;
+  gap: calc(26 * var(--us));
+}
+
+.intro-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: color 0.25s ease;
+}
+
+.intro-links a:hover { color: var(--cobalt); }
+
+.nums {
+  position: absolute;
+  left: calc(993 * var(--us));
+  top: calc(371 * var(--us));
+  width: calc(384 * var(--us));
+  list-style: none;
+}
+
+.nums li {
+  position: relative;
+  height: calc(166 * var(--us));
+  --hl: 1;
+}
+
+.nums li + li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-16 * var(--us));
+  height: 1px;
+  background: var(--hairline);
+  transform-origin: left center;
+  transform: scaleX(var(--hl));
+}
+
+.nums .n {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(82 * var(--us));
+  line-height: 1;
+  color: var(--cobalt);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nums .c {
+  margin-top: calc(6 * var(--us));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: max(calc(17 * var(--us)), 11.5px);
+  color: var(--muted-2);
+}
+
+/* ── Section 3: Services Scroll Scene ── */
+.track {
+  position: relative;
+  z-index: 4;
+  background: var(--white);
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  --edge-px: 44.8vh;
+  --bg-split: 85vh;
+  --ph: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--white) 0%,
+    var(--white) var(--bg-split),
+    var(--ink) var(--bg-split),
+    var(--ink) 100%
+  );
+}
+
+#svid {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.giant {
+  position: absolute;
+  left: 0;
+  top: calc(var(--edge-px) - 264 * var(--u));
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(330 * var(--u));
+  line-height: 0.8;
+  color: var(--giant);
+  text-transform: uppercase;
+  white-space: nowrap;
+  mix-blend-mode: darken;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.spd {
+  position: absolute;
+  left: calc(26 * var(--u));
+  top: calc(52 * var(--u));
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: calc(10.5 * var(--u));
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  opacity: var(--ph);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--edge-px);
+  bottom: 0;
+  color: var(--white);
+  pointer-events: none;
+}
+
+.strip {
+  position: absolute;
+  left: 0;
+  top: calc(76 * var(--u));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(120 * var(--u));
+  white-space: normal;
+  will-change: transform;
+}
+
+.lead {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(64 * var(--u));
+  flex-shrink: 0;
+}
+
+.lead-h {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(64 * var(--u));
+  line-height: 0.98;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--white);
+}
+
+.lead-h span { display: block; }
+.lead-h .acc { color: var(--cobalt); }
+
+.lead-p {
+  width: calc(250 * var(--u));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: calc(12 * var(--u));
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.lead-p p + p { margin-top: 1em; }
+
+.card {
+  width: calc(270 * var(--u));
+  padding: 0 calc(30 * var(--u));
+  flex-shrink: 0;
+  position: relative;
+}
+
+.card + .card { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+
+.card-ico {
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  display: block;
+  color: var(--white);
+}
+
+.card-t {
+  margin-top: calc(22 * var(--u));
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(26 * var(--u));
+  line-height: 1.05;
+  text-transform: uppercase;
+  --s1: 120%;
+  --s2: 148%;
+  --s3: 180%;
+  background-image: linear-gradient(90deg, #ffffff var(--s1), #2f63ff var(--s2), transparent var(--s3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-t span { display: block; }
+
+.card-b {
+  margin-top: calc(14 * var(--u));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: calc(12.4 * var(--u));
+  line-height: 1.5;
+  --s1: 120%;
+  --s2: 148%;
+  --s3: 180%;
+  background-image: linear-gradient(90deg, #ffffff var(--s1), #2f63ff var(--s2), transparent var(--s3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pill {
+  position: absolute;
+  left: 50%;
+  bottom: calc(36 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: calc(11 * var(--u)) calc(22 * var(--u));
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: calc(10 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  white-space: nowrap;
+  opacity: var(--ph);
+  transform: translateX(-50%) translateY(calc((1 - var(--ph)) * 24px));
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.pill:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+}
+
+/* ── Portrait & Short Landscape ── */
+.m-port .hero { height: auto; min-height: 100svh; display: flex; flex-direction: column; }
+.m-port .hf { position: relative; top: auto; left: auto; width: 100%; height: auto; padding: 22px 22px 0; }
+.m-port .logo { position: relative; left: auto; top: auto; width: 58px; }
+.m-port .vnav { position: absolute; left: auto; right: 22px; top: 20px; text-align: right; }
+.m-port .vnav a { font-size: 12px; padding: 4px 0; }
+.m-port .copy { position: relative; left: auto; top: auto; width: auto; margin-top: clamp(44px, 9vh, 96px); }
+.m-port .over { font-size: 14px; }
+.m-port .hl { margin-top: 12px; font-size: min(23vw, 150px); }
+.m-port .lede { margin-top: 20px; font-size: 15px; max-width: 420px; }
+.m-port .btns { margin-top: 20px; gap: 10px; }
+.m-port .btn { height: 40px; padding: 0 20px; font-size: 11px; }
+.m-port .gwrap {
+  position: relative; inset: auto; width: 100%; height: 98vw; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+.m-port .stats, .m-land .stats { padding: 56px 22px 72px; display: flex; flex-direction: column; }
+.m-port .pin, .m-port .col, .m-land .pin, .m-land .col { display: contents; }
+.m-port .ph, .m-land .ph { position: relative; left: auto; top: auto; width: 100%; max-width: 620px; height: auto; aspect-ratio: 440 / 236; order: 1; }
+.m-port .intro, .m-land .intro { position: relative; left: auto; top: auto; width: auto; max-width: 520px; margin-top: 28px; font-size: 15px; order: 2; }
+.m-port .intro p + p, .m-land .intro p + p { margin-top: 18px; }
+.m-port .intro-links, .m-land .intro-links { margin-top: 18px; gap: 22px; }
+.m-port .big, .m-land .big { position: relative; left: auto; top: auto; margin-top: 48px; font-size: min(15.5vw, 120px); order: 3; }
+.m-port .nums, .m-land .nums { position: relative; left: auto; top: auto; width: 100%; margin-top: 44px; order: 4; }
+.m-port .nums li, .m-land .nums li { height: auto; padding: 18px 0; }
+.m-port .nums li + li::before, .m-land .nums li + li::before { top: 0; }
+.m-port .nums .n, .m-land .nums .n { font-size: min(19vw, 100px); }
+.m-port .nums .c, .m-land .nums .c { margin-top: 6px; font-size: 14px; }
+.m-hp .strip { top: calc(44 * var(--u)); gap: calc(56 * var(--u)); padding-left: 22px; }
+.m-hp .lead { flex-direction: column; gap: calc(20 * var(--u)); }
+.m-hp .lead-h { font-size: calc(46 * var(--u)); }
+.m-hp .lead-p { width: calc(300 * var(--u)); font-size: calc(13 * var(--u)); }
+.m-hp .card { width: calc(250 * var(--u)); }
+.m-hp .card-b { font-size: calc(13 * var(--u)); }
+.m-port .spd { left: 20px; top: 22px; font-size: 11px; }
+.m-land .strip { top: calc(14 * var(--u)); gap: calc(48 * var(--u)); padding-left: 22px; }
+.m-land .lead { flex-direction: row; gap: calc(28 * var(--u)); }
+.m-land .lead-h { font-size: calc(34 * var(--u)); }
+.m-land .lead-p { width: calc(230 * var(--u)); font-size: max(calc(12 * var(--u)), 10px); }
+.m-land .card { width: calc(240 * var(--u)); padding: 0 calc(20 * var(--u)); }
+.m-land .card-ico { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.m-land .card-t { margin-top: calc(12 * var(--u)); font-size: calc(22 * var(--u)); }
+.m-land .card-b { margin-top: calc(8 * var(--u)); font-size: max(calc(12 * var(--u)), 10px); }
+.m-land .pill { bottom: calc(12 * var(--u)); }
+</style>
+</head>
+<body>
+
+<div class="hwrap" id="hwrap">
+  <section class="hero" id="top">
+    <div class="gwrap" id="gwrap">
+      <canvas id="globe"></canvas>
+    </div>
+    <div class="hf" id="hf">
+      <a class="logo ent" href="#top" aria-label="KV Campus Lost & Found">
+        <svg viewBox="0 0 71 31" fill="currentColor" aria-hidden="true">
+          <path d="M0 0H9.4V12.8L20.6 0H31.8L18.4 14.8L32.4 31H20.8L9.4 17.4V31H0V0Z"/>
+          <path d="M32.4 0H42.4L49.9 21.8L57.4 0H67.4L55.2 31H44.6L32.4 0Z"/>
+        </svg>
+      </a>
+      <ul class="vnav">
+        <li><a class="ent" href="{% url 'board' %}">BOARD</a></li>
+        <li><a class="ent" href="{% url 'report' %}">REPORT</a></li>
+        {% if user.is_authenticated %}
+          {% if user.is_security %}
+            <li><a class="ent" href="{% url 'handovers' %}">SECURITY DESK</a></li>
+          {% endif %}
+          {% if user.can_view_admin_dashboard %}
+            <li><a class="ent" href="{% url 'admin_dashboard' %}">DASHBOARD</a></li>
+          {% endif %}
+          <li><a class="ent" href="{% url 'claims' %}">MY CLAIMS</a></li>
+        {% else %}
+          <li><a class="ent" href="{% url 'login' %}">SIGN IN</a></li>
+        {% endif %}
+      </ul>
+      <div class="copy" id="hcopy">
+        <p class="over ent">ONE CAMPUS NETWORK</p>
+        <h1 class="hl" id="hl">
+          <span class="ln ent">EVERY ITEM</span>
+          <span class="ln ent">VERIFIED</span>
+          <span class="ln ent">RETURNED</span>
+        </h1>
+        <p class="lede ent">EXIF-stripped intake, encrypted private details, trigram matching and OTP custody handover under one team.</p>
+        <div class="btns ent">
+          <a class="btn btn-fill" href="{% url 'report' %}">REPORT LOST / FOUND</a>
+          <a class="btn btn-out" href="{% url 'board' %}">PUBLIC BOARD</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="hz" id="hz"></div>
+
+<section class="stats" id="about">
+  <div class="pin">
+    <div class="ph" id="sph"><i></i></div>
+    <h2 class="big" id="sbig">
+      <span class="ln ent">WE LOG</span>
+      <span class="ln ent">CUSTODY.</span>
+      <span class="ln ent">WE VERIFY</span>
+      <span class="ln ent">OWNERSHIP.</span>
+    </h2>
+  </div>
+  <div class="col">
+    <div class="intro ent" id="sintro">
+      <p>With intake, verification and physical custody under one roof, lost campus property returns to its rightful owner.</p>
+      <p>Private identifying details stay encrypted in an isolated model while PostgreSQL full-text and trigram matching surfaces high-confidence leads.</p>
+      <div class="intro-links">
+        <a href="{% url 'board' %}">Browse board</a>
+        <a href="{% url 'report' %}">Report an item</a>
+      </div>
+    </div>
+    <ul class="nums" id="snums">
+      <li class="ent" data-target="{{ total_items }}" data-type="int" data-suffix="+">
+        <div class="n">0+</div>
+        <div class="c">Items tracked across campus</div>
+      </li>
+      <li class="ent" data-target="{{ return_rate }}" data-type="dec" data-suffix="%">
+        <div class="n">0.0%</div>
+        <div class="c">Verified return rate</div>
+      </li>
+      <li class="ent" data-target="{{ locations_count }}" data-type="int" data-suffix="+">
+        <div class="n">0+</div>
+        <div class="c">Campus zones &amp; security desks</div>
+      </li>
+      <li class="ent" data-target="60" data-type="int" data-suffix="s">
+        <div class="n">0s</div>
+        <div class="c">Max mobile report intake time</div>
+      </li>
+      <li class="ent" data-type="static">
+        <div class="n">24/7</div>
+        <div class="c">Encrypted custody &amp; audit trail</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="track" id="services">
+  <div class="scene" id="scene">
+    <video id="svid" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"></video>
+    <div class="giant" id="giant">OUR SERVICES</div>
+    <div class="spd" id="spd">00 KM/H</div>
+    <div class="band">
+      <div class="strip" id="strip">
+        <div class="lead">
+          <h2 class="lead-h">
+            <span>EVERYTHING YOUR</span>
+            <span>CAMPUS NEEDS.</span>
+            <span class="acc">ONE CUSTODY CHAIN.</span>
+          </h2>
+          <div class="lead-p">
+            <p>From camera-first mobile intake to OTP-verified security desk handovers, every state transition is logged.</p>
+            <p>One integrated custody chain means zero EXIF leaks, zero public secret exposure, and full accountability.</p>
+          </div>
+        </div>
+        <article class="card">
+          <svg class="card-ico" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h6l3-4h10l3 4h6v18H5V12z"/>
+            <circle cx="19" cy="21" r="5"/>
+          </svg>
+          <h3 class="card-t"><span>EXIF-STRIPPED</span><span>INTAKE</span></h3>
+          <p class="card-b">Under-60-second mobile reporting with camera capture and automatic Pillow EXIF/GPS stripping.</p>
+        </article>
+        <article class="card">
+          <svg class="card-ico" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="17" width="22" height="15" rx="2"/>
+            <path d="M13 17v-5a6 6 0 0 1 12 0v5"/>
+          </svg>
+          <h3 class="card-t"><span>ENCRYPTED</span><span>REDACTION</span></h3>
+          <p class="card-b">Serials, lock screens and hidden marks live in an isolated Fernet-encrypted PrivateDetail model.</p>
+        </article>
+        <article class="card">
+          <svg class="card-ico" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="16" cy="16" r="10"/>
+            <path d="M24 24l9 9"/>
+          </svg>
+          <h3 class="card-t"><span>PG_TRGM</span><span>MATCHING</span></h3>
+          <p class="card-b">PostgreSQL full-text search and trigram similarity ranked by category, building and time proximity.</p>
+        </article>
+        <article class="card">
+          <svg class="card-ico" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5h14l6 6v22H9V5z"/>
+            <path d="M14 21l3.5 3.5L24.5 17"/>
+          </svg>
+          <h3 class="card-t"><span>OWNERSHIP</span><span>CHALLENGE</span></h3>
+          <p class="card-b">Dynamic verification questions derived from PrivateDetail with competing claim scoring.</p>
+        </article>
+        <article class="card">
+          <svg class="card-ico" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 4l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16V9l12-5z"/>
+            <path d="M14 19l3.5 3.5L24 16"/>
+          </svg>
+          <h3 class="card-t"><span>OTP CUSTODY</span><span>HANDOVER</span></h3>
+          <p class="card-b">Security Personnel desk intake, 6-digit OTP verification, proof photo and immutable audit log.</p>
+        </article>
+      </div>
+      <a class="pill" href="{% url 'board' %}">Browse Public Board</a>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="landdots">[-717,-546,-688,-546,-745,-529,-717,-529,-689,-529,-717,-512,-717,-495,-691,-495,691,-495,-735,-478,-710,-478,-685,-478,-735,-461,-710,-461,-686,-461,1690,-461,-727,-444,-703,-444,-679,-444,-656,-444,1681,-444,1705,-444,-727,-427,-704,-427,-681,-427,-658,-427,1465,-427,1719,-427,-720,-410,-697,-410,-675,-410,-652,-410,-630,-410,1755,-410,-713,-393,-691,-393,-670,-393,-648,-393,-626,-393,1745,-393,1767,-393,-729,-376,-707,-376,-686,-376,-664,-376,-643,-376,-621,-376,-600,-376,-579,-376,1414,-376,1436,-376,1457,-376,1479,-376,1757,-376,-722,-359,-701,-359,-680,-359,-659,-359,-638,-359,-617,-359,-597,-359,-576,-359,1371,-359,1413,-359,1434,-359,1455,-359,1476,-359,1497,-359,-710,-342,-689,-342,-669,-342,-648,-342,-627,-342,-607,-342,-586,-342,-566,-342,-545,-342,195,-342,216,-342,1162,-342,1183,-342,1389,-342,1409,-342,1430,-342,1450,-342,1471,-342,1491,-342,-704,-325,-684,-325,-664,-325,-644,-325,-623,-325,-603,-325,-583,-325,-563,-325,-543,-325,201,-325,221,-325,241,-325,261,-325,282,-325,1166,-325,1187,-325,1207,-325,1227,-325,1247,-325,1347,-325,1368,-325,1388,-325,1408,-325,1428,-325,1448,-325,1468,-325,1488,-325,1508,-325,-712,-308,-692,-308,-673,-308,-653,-308,-633,-308,-613,-308,-593,-308,-574,-308,-554,-308,-534,-308,-514,-308,178,-308,198,-308,218,-308,237,-308,257,-308,277,-308,297,-308,1167,-308,1187,-308,1207,-308,1226,-308,1246,-308,1266,-308,1286,-308,1305,-308,1325,-308,1345,-308,1365,-308,1385,-308,1404,-308,1424,-308,1444,-308,1464,-308,1484,-308,1503,-308,1523,-308,-701,-291,-681,-291,-662,-291,-642,-291,-623,-291,-603,-291,-584,-291,-564,-291,-545,-291,-525,-291,-506,-291,175,-291,195,-291,214,-291,234,-291,253,-291,272,-291,292,-291,311,-291,1168,-291,1187,-291,1206,-291,1226,-291,1245,-291,1265,-291,1284,-291,1304,-291,1323,-291,1343,-291,1362,-291,1382,-291,1401,-291,1421,-291,1440,-291,1459,-291,1479,-291,1498,-291,1518,-291,-709,-274,-689,-274,-670,-274,-651,-274,-632,-274,-613,-274,-594,-274,-574,-274,-555,-274,-536,-274,-517,-274,-498,-274,172,-274,191,-274,211,-274,230,-274,249,-274,268,-274,287,-274,306,-274,326,-274,1149,-274,1168,-274,1187,-274,1206,-274,1226,-274,1245,-274,1264,-274,1283,-274,1302,-274,1321,-274,1340,-274,1360,-274,1379,-274,1398,-274,1417,-274,1436,-274,1455,-274,1474,-274,1494,-274,1513,-274,1532,-274,-697,-257,-679,-257,-660,-257,-641,-257,-622,-257,-603,-257,-584,-257,-565,-257,-547,-257,-528,-257,-509,-257,-490,-257,151,-257,170,-257,188,-257,207,-257,226,-257,245,-257,264,-257,283,-257,302,-257,320,-257,1150,-257,1169,-257,1187,-257,1206,-257,1225,-257,1244,-257,1263,-257,1282,-257,1301,-257,1319,-257,1338,-257,1357,-257,1376,-257,1395,-257,1414,-257,1432,-257,1451,-257,1470,-257,1489,-257,1508,-257,1527,-257,-699,-240,-681,-240,-662,-240,-644,-240,-625,-240,-606,-240,-588,-240,-569,-240,-550,-240,-532,-240,-513,-240,-494,-240,-476,-240,159,-240,177,-240,196,-240,215,-240,233,-240,252,-240,270,-240,289,-240,308,-240,326,-240,345,-240,438,-240,457,-240,1147,-240,1166,-240,1184,-240,1203,-240,1222,-240,1240,-240,1259,-240,1278,-240,1296,-240,1315,-240,1334,-240,1352,-240,1371,-240,1390,-240,1408,-240,1427,-240,1446,-240,1464,-240,1483,-240,1502,-240,-689,-223,-670,-223,-652,-223,-634,-223,-615,-223,-597,-223,-579,-223,-560,-223,-542,-223,-523,-223,-505,-223,-487,-223,-468,-223,-450,-223,-432,-223,156,-223,174,-223,193,-223,211,-223,230,-223,248,-223,266,-223,285,-223,303,-223,321,-223,340,-223,450,-223,468,-223,1148,-223,1166,-223,1185,-223,1203,-223,1221,-223,1240,-223,1258,-223,1277,-223,1295,-223,1313,-223,1332,-223,1350,-223,1368,-223,1387,-223,1405,-223,1423,-223,1442,-223,1460,-223,1479,-223,-691,-206,-673,-206,-655,-206,-636,-206,-618,-206,-600,-206,-582,-206,-564,-206,-545,-206,-527,-206,-509,-206,-491,-206,-473,-206,-455,-206,-436,-206,-418,-206,145,-206,164,-206,182,-206,200,-206,218,-206,236,-206,255,-206,273,-206,291,-206,309,-206,327,-206,345,-206,455,-206,473,-206,1182,-206,1200,-206,1218,-206,1236,-206,1255,-206,1273,-206,1291,-206,1309,-206,1327,-206,1345,-206,1364,-206,1382,-206,1400,-206,1418,-206,1436,-206,1455,-206,1473,-206,-693,-189,-675,-189,-657,-189,-639,-189,-621,-189,-603,-189,-585,-189,-567,-189,-549,-189,-531,-189,-513,-189,-495,-189,-477,-189,-459,-189,-441,-189,-423,-189,-405,-189,135,-189,153,-189,171,-189,189,-189,207,-189,225,-189,243,-189,261,-189,279,-189,297,-189,315,-189,333,-189,351,-189,459,-189,477,-189,1233,-189,1251,-189,1269,-189,1287,-189,1305,-189,1323,-189,1341,-189,1359,-189,1377,-189,1395,-189,1413,-189,1431,-189,1449,-189,-713,-172,-695,-172,-677,-172,-659,-172,-642,-172,-624,-172,-606,-172,-588,-172,-570,-172,-552,-172,-535,-172,-517,-172,-499,-172,-481,-172,-463,-172,-446,-172,-428,-172,-410,-172,-392,-172,125,-172,143,-172,160,-172,178,-172,196,-172,214,-172,232,-172,250,-172,267,-172,285,-172,303,-172,321,-172,339,-172,356,-172,374,-172,446,-172,463,-172,481,-172,1230,-172,1248,-172,1265,-172,1283,-172,1301,-172,1319,-172,1337,-172,1354,-172,1372,-172,1390,-172,1426,-172,1444,-172,-732,-155,-715,-155,-697,-155,-679,-155,-662,-155,-644,-155,-626,-155,-609,-155,-591,-155,-574,-155,-556,-155,-538,-155,-521,-155,-503,-155,-485,-155,-468,-155,-450,-155,-432,-155,-415,-155,-397,-155,132,-155,150,-155,168,-155,185,-155,203,-155,221,-155,238,-155,256,-155,274,-155,291,-155,309,-155,326,-155,344,-155,362,-155,379,-155,397,-155,468,-155,485,-155,503,-155,1262,-155,1279,-155,1297,-155,1315,-155,1332,-155,1350,-155,1421,-155,1438,-155,1668,-155,-751,-138,-734,-138,-717,-138,-699,-138,-682,-138,-664,-138,-647,-138,-629,-138,-612,-138,-594,-138,-577,-138,-559,-138,-542,-138,-524,-138,-507,-138,-489,-138,-472,-138,-454,-138,-437,-138,-419,-138,-402,-138,140,-138,157,-138,175,-138,192,-138,210,-138,227,-138,245,-138,262,-138,280,-138,297,-138,315,-138,332,-138,350,-138,367,-138,384,-138,402,-138,489,-138,1311,-138,1328,-138,1346,-138,1416,-138,1433,-138,-765,-121,-748,-121,-730,-121,-713,-121,-696,-121,-678,-121,-661,-121,-643,-121,-626,-121,-609,-121,-591,-121,-574,-121,-557,-121,-539,-121,-522,-121,-504,-121,-487,-121,-470,-121,-452,-121,-435,-121,-417,-121,-400,-121,-383,-121,139,-121,157,-121,174,-121,191,-121,209,-121,226,-121,243,-121,261,-121,278,-121,296,-121,313,-121,330,-121,348,-121,365,-121,383,-121,400,-121,1339,-121,1357,-121,1426,-121,-779,-104,-762,-104,-744,-104,-727,-104,-710,-104,-692,-104,-675,-104,-658,-104,-640,-104,-623,-104,-606,-104,-588,-104,-571,-104,-554,-104,-537,-104,-519,-104,-502,-104,-485,-104,-467,-104,-450,-104,-433,-104,-415,-104,-398,-104,-381,-104,-363,-104,138,-104,156,-104,173,-104,190,-104,208,-104,225,-104,242,-104,260,-104,277,-104,294,-104,312,-104,329,-104,346,-104,363,-104,381,-104,398,-104,-775,-87,-758,-87,-741,-87,-723,-87,-706,-87,-689,-87,-672,-87,-655,-87,-637,-87,-620,-87,-603,-87,-586,-87,-568,-87,-551,-87,-534,-87,-517,-87,-500,-87,-482,-87,-465,-87,-448,-87,-431,-87,-413,-87,-396,-87,-379,-87,-362,-87,138,-87,155,-87,172,-87,189,-87,207,-87,224,-87,241,-87,258,-87,276,-87,293,-87,310,-87,327,-87,344,-87,362,-87,379,-87,1171,-87,1189,-87,1206,-87,1223,-87,1257,-87,1412,-87,1430,-87,1481,-87,-789,-70,-771,-70,-754,-70,-737,-70,-720,-70,-703,-70,-686,-70,-669,-70,-651,-70,-634,-70,-617,-70,-600,-70,-583,-70,-566,-70,-549,-70,-531,-70,-514,-70,-497,-70,-480,-70,-463,-70,-446,-70,-429,-70,-411,-70,-394,-70,-377,-70,-360,-70,137,-70,154,-70,171,-70,189,-70,206,-70,223,-70,240,-70,257,-70,274,-70,291,-70,309,-70,326,-70,343,-70,360,-70,377,-70,394,-70,1080,-70,1097,-70,1114,-70,1131,-70,1389,-70,1406,-70,1423,-70,1440,-70,1457,-70,-802,-53,-785,-53,-768,-53,-751,-53,-734,-53,-717,-53,-700,-53,-682,-53,-665,-53,-648,-53,-631,-53,-614,-53,-597,-53,-580,-53,-563,-53,-546,-53,-529,-53,-512,-53,-495,-53,-478,-53,-461,-53,-444,-53,-427,-53,-409,-53,-392,-53,-375,-53,-358,-53,136,-53,154,-53,171,-53,188,-53,205,-53,222,-53,239,-53,256,-53,273,-53,290,-53,307,-53,324,-53,341,-53,358,-53,375,-53,1041,-53,1058,-53,1194,-53,1228,-53,1382,-53,1399,-53,1416,-53,1433,-53,1450,-53,1518,-53,-793,-36,-776,-36,-759,-36,-742,-36,-725,-36,-708,-36,-691,-36,-674,-36,-657,-36,-640,-36,-623,-36,-606,-36,-589,-36,-572,-36,-555,-36,-537,-36,-520,-36,-503,-36,-486,-36,-469,-36,-452,-36,-435,-36,-418,-36,-401,-36,111,-36,128,-36,145,-36,162,-36,179,-36,196,-36,213,-36,230,-36,247,-36,264,-36,282,-36,299,-36,316,-36,333,-36,350,-36,367,-36,384,-36,1032,-36,1049,-36,1152,-36,1203,-36,1220,-36,1271,-36,1305,-36,1339,-36,1356,-36,1373,-36,1391,-36,1408,-36,1425,-36,-807,-19,-790,-19,-773,-19,-756,-19,-739,-19,-722,-19,-705,-19,-688,-19,-671,-19,-654,-19,-637,-19,-620,-19,-603,-19,-586,-19,-569,-19,-552,-19,-535,-19,-518,-19,-501,-19,-484,-19,-467,-19,-450,-19,93,-19,110,-19,127,-19,144,-19,161,-19,178,-19,195,-19,212,-19,229,-19,246,-19,263,-19,280,-19,297,-19,314,-19,331,-19,348,-19,365,-19,382,-19,399,-19,1010,-19,1027,-19,1044,-19,1061,-19,1112,-19,1129,-19,1146,-19,1163,-19,1197,-19,1248,-19,1299,-19,1333,-19,1384,-19,-798,-2,-781,-2,-764,-2,-747,-2,-730,-2,-713,-2,-696,-2,-679,-2,-662,-2,-645,-2,-628,-2,-611,-2,-594,-2,-577,-2,-560,-2,-543,-2,-526,-2,-509,-2,-492,-2,102,-2,119,-2,136,-2,153,-2,170,-2,187,-2,204,-2,221,-2,238,-2,255,-2,272,-2,289,-2,306,-2,323,-2,340,-2,357,-2,374,-2,391,-2,408,-2,425,-2,985,-2,1002,-2,1019,-2,1104,-2,1121,-2,1138,-2,1155,-2,1172,-2,-773,15,-756,15,-739,15,-722,15,-705,15,-688,15,-671,15,-654,15,-637,15,-620,15,-603,15,-586,15,-569,15,-552,15,-535,15,-518,15,-501,15,110,15,127,15,144,15,161,15,178,15,195,15,212,15,229,15,246,15,263,15,280,15,297,15,314,15,331,15,348,15,365,15,382,15,399,15,416,15,433,15,993,15,1010,15,1095,15,1112,15,1129,15,1146,15,1163,15,1180,15,1248,15,-759,32,-742,32,-725,32,-708,32,-691,32,-674,32,-657,32,-640,32,-623,32,-606,32,-589,32,-572,32,-555,32,-537,32,-520,32,111,32,128,32,145,32,162,32,179,32,196,32,213,32,230,32,247,32,264,32,282,32,299,32,316,32,333,32,350,32,367,32,384,32,401,32,418,32,435,32,452,32,981,32,1015,32,1032,32,1135,32,1152,32,1169,32,-768,49,-751,49,-734,49,-717,49,-700,49,-682,49,-665,49,-648,49,-631,49,-614,49,-597,49,-580,49,-563,49,-546,49,-529,49,-85,49,-68,49,68,49,85,49,102,49,119,49,136,49,154,49,171,49,188,49,205,49,222,49,239,49,256,49,273,49,290,49,307,49,324,49,341,49,358,49,375,49,392,49,409,49,427,49,444,49,461,49,478,49,955,49,973,49,1007,49,1024,49,1160,49,1177,49,-771,66,-754,66,-737,66,-720,66,-703,66,-686,66,-669,66,-651,66,-634,66,-617,66,-600,66,-583,66,-103,66,-86,66,-69,66,-51,66,-34,66,-17,66,0,66,17,66,34,66,51,66,69,66,86,66,103,66,120,66,137,66,154,66,171,66,189,66,206,66,223,66,240,66,257,66,274,66,291,66,309,66,326,66,343,66,360,66,377,66,394,66,411,66,429,66,446,66,463,66,480,66,806,66,1011,66,1166,66,1251,66,-814,83,-763,83,-746,83,-729,83,-711,83,-694,83,-677,83,-660,83,-643,83,-626,83,-609,83,-129,83,-111,83,-94,83,-77,83,-60,83,-43,83,-26,83,-9,83,9,83,26,83,43,83,60,83,77,83,94,83,111,83,129,83,146,83,163,83,180,83,197,83,214,83,231,83,249,83,266,83,283,83,300,83,317,83,334,83,351,83,369,83,386,83,403,83,420,83,437,83,454,83,471,83,489,83,1243,83,1260,83,-853,100,-835,100,-749,100,-732,100,-698,100,-680,100,-663,100,-646,100,-629,100,-129,100,-112,100,-95,100,-78,100,-60,100,-43,100,-26,100,-9,100,9,100,26,100,43,100,60,100,78,100,95,100,112,100,129,100,146,100,164,100,181,100,198,100,215,100,233,100,250,100,267,100,284,100,301,100,319,100,336,100,353,100,370,100,388,100,405,100,422,100,439,100,456,100,474,100,491,100,508,100,767,100,784,100,990,100,1059,100,1232,100,-852,117,-139,117,-122,117,-104,117,-87,117,-70,117,-52,117,-35,117,-17,117,0,117,17,117,35,117,52,117,70,117,87,117,104,117,122,117,139,117,157,117,174,117,191,117,209,117,226,117,243,117,261,117,278,117,296,117,313,117,330,117,348,117,365,117,383,117,400,117,417,117,504,117,765,117,783,117,991,117,1043,117,1061,117,1078,117,1200,117,1252,117,-874,134,-856,134,-839,134,-157,134,-140,134,-122,134,-105,134,-87,134,-70,134,-52,134,-35,134,-17,134,0,134,17,134,35,134,52,134,70,134,87,134,105,134,122,134,140,134,157,134,175,134,192,134,210,134,227,134,245,134,262,134,280,134,297,134,315,134,332,134,350,134,367,134,384,134,402,134,419,134,437,134,454,134,751,134,769,134,786,134,996,134,1014,134,1031,134,1049,134,1066,134,1083,134,1206,134,-926,151,-909,151,-891,151,-874,151,-856,151,-838,151,-168,151,-150,151,-132,151,-115,151,-97,151,-79,151,-62,151,-44,151,-26,151,-9,151,9,151,26,151,44,151,62,151,79,151,97,151,115,151,132,151,150,151,168,151,185,151,203,151,221,151,238,151,256,151,274,151,291,151,309,151,326,151,344,151,362,151,379,151,397,151,432,151,450,151,468,151,485,151,503,151,750,151,768,151,785,151,979,151,997,151,1015,151,1032,151,1050,151,1068,151,1085,151,1209,151,-984,168,-967,168,-949,168,-931,168,-913,168,-896,168,-151,168,-133,168,-115,168,-98,168,-80,168,-62,168,-44,168,-27,168,-9,168,9,168,27,168,44,168,62,168,80,168,98,168,115,168,133,168,151,168,168,168,186,168,204,168,222,168,239,168,257,168,275,168,293,168,310,168,328,168,346,168,364,168,381,168,434,168,452,168,470,168,488,168,505,168,523,168,736,168,754,168,771,168,789,168,807,168,949,168,967,168,984,168,1002,168,1020,168,1037,168,1055,168,1073,168,1215,168,-1021,185,-1003,185,-985,185,-967,185,-949,185,-913,185,-896,185,-878,185,-734,185,-716,185,-699,185,-143,185,-125,185,-107,185,-90,185,-72,185,-54,185,-36,185,-18,185,0,185,18,185,36,185,54,185,72,185,90,185,107,185,125,185,143,185,161,185,179,185,197,185,215,185,233,185,251,185,269,185,287,185,304,185,322,185,340,185,358,185,376,185,430,185,448,185,466,185,484,185,501,185,519,185,537,185,555,185,734,185,752,185,770,185,788,185,806,185,824,185,842,185,949,185,967,185,985,185,1003,185,1021,185,1039,185,1057,185,1093,185,-1040,202,-1022,202,-1004,202,-986,202,-968,202,-895,202,-877,202,-769,202,-751,202,-154,202,-136,202,-118,202,-99,202,-81,202,-63,202,-45,202,-27,202,-9,202,9,202,27,202,45,202,63,202,81,202,99,202,118,202,136,202,154,202,172,202,190,202,208,202,226,202,244,202,262,202,280,202,298,202,317,202,335,202,353,202,371,202,407,202,425,202,443,202,461,202,479,202,497,202,516,202,534,202,552,202,570,202,733,202,751,202,769,202,787,202,805,202,823,202,841,202,859,202,932,202,950,202,968,202,986,202,1004,202,1022,202,1040,202,1058,202,-1038,219,-1019,219,-1001,219,-983,219,-799,219,-781,219,-156,219,-138,219,-119,219,-101,219,-83,219,-64,219,-46,219,-28,219,-9,219,9,219,28,219,46,219,64,219,83,219,101,219,119,219,138,219,156,219,174,219,193,219,211,219,230,219,248,219,266,219,285,219,303,219,321,219,340,219,358,219,395,219,413,219,432,219,450,219,468,219,487,219,505,219,523,219,542,219,560,219,579,219,707,219,744,219,762,219,781,219,799,219,817,219,836,219,854,219,872,219,928,219,946,219,964,219,983,219,1001,219,1019,219,1038,219,1056,219,1074,219,1093,219,1111,219,-1058,236,-1039,236,-1021,236,-1002,236,-984,236,-148,236,-130,236,-111,236,-93,236,-74,236,-56,236,-37,236,-19,236,0,236,19,236,37,236,56,236,74,236,93,236,111,236,130,236,148,236,167,236,186,236,204,236,223,236,241,236,260,236,278,236,297,236,315,236,334,236,353,236,390,236,408,236,427,236,445,236,464,236,482,236,501,236,520,236,538,236,557,236,575,236,687,236,705,236,724,236,742,236,761,236,779,236,798,236,816,236,835,236,854,236,872,236,891,236,909,236,928,236,946,236,965,236,984,236,1002,236,1021,236,1039,236,1058,236,1076,236,1095,236,1113,236,1132,236,1151,236,1206,236,-1112,253,-1074,253,-1055,253,-1037,253,-1018,253,-999,253,-980,253,-132,253,-113,253,-94,253,-75,253,-57,253,-38,253,-19,253,0,253,19,253,38,253,57,253,75,253,94,253,113,253,132,253,151,253,170,253,188,253,207,253,226,253,245,253,264,253,283,253,302,253,320,253,339,253,377,253,396,253,415,253,434,253,452,253,471,253,490,253,509,253,622,253,679,253,697,253,716,253,735,253,754,253,773,253,792,253,810,253,829,253,848,253,867,253,886,253,905,253,924,253,942,253,961,253,980,253,999,253,1018,253,1037,253,1055,253,1074,253,1093,253,1112,253,1131,253,1150,253,1169,253,1187,253,-1133,270,-1095,270,-1076,270,-1057,270,-1038,270,-1019,270,-1000,270,-981,270,-810,270,-124,270,-105,270,-86,270,-67,270,-48,270,-29,270,-10,270,10,270,29,270,48,270,67,270,86,270,105,270,124,270,143,270,162,270,181,270,200,270,219,270,238,270,257,270,276,270,295,270,314,270,333,270,371,270,390,270,410,270,429,270,448,270,467,270,486,270,543,270,581,270,600,270,619,270,638,270,657,270,676,270,695,270,714,270,733,270,752,270,771,270,790,270,810,270,829,270,848,270,867,270,886,270,905,270,924,270,943,270,962,270,981,270,1000,270,1019,270,1038,270,1057,270,1076,270,1095,270,1114,270,1133,270,1152,270,1171,270,1190,270,-1132,287,-1113,287,-1094,287,-1074,287,-1055,287,-1035,287,-1016,287,-997,287,-977,287,-958,287,-823,287,-106,287,-87,287,-68,287,-48,287,-29,287,-10,287,10,287,29,287,48,287,68,287,87,287,106,287,126,287,145,287,165,287,184,287,203,287,223,287,242,287,261,287,281,287,300,287,319,287,339,287,358,287,377,287,397,287,416,287,435,287,455,287,474,287,513,287,532,287,552,287,571,287,590,287,610,287,629,287,648,287,668,287,687,287,706,287,726,287,745,287,765,287,784,287,803,287,823,287,842,287,861,287,881,287,900,287,919,287,939,287,958,287,977,287,997,287,1016,287,1035,287,1055,287,1074,287,1094,287,1113,287,1132,287,1152,287,1171,287,1190,287,1210,287,-1151,304,-1111,304,-1092,304,-1072,304,-1052,304,-1033,304,-1013,304,-993,304,-974,304,-954,304,-934,304,-915,304,-895,304,-875,304,-856,304,-836,304,-816,304,-89,304,-69,304,-49,304,-30,304,-10,304,10,304,30,304,49,304,69,304,89,304,108,304,128,304,148,304,167,304,187,304,207,304,226,304,246,304,266,304,285,304,305,304,325,304,344,304,364,304,384,304,403,304,423,304,443,304,462,304,482,304,502,304,521,304,541,304,561,304,580,304,600,304,620,304,639,304,659,304,679,304,698,304,718,304,738,304,757,304,777,304,797,304,816,304,836,304,856,304,875,304,895,304,915,304,934,304,954,304,974,304,993,304,1013,304,1033,304,1052,304,1072,304,1092,304,1111,304,1131,304,1151,304,1170,304,1190,304,-1166,321,-1146,321,-1126,321,-1106,321,-1086,321,-1066,321,-1046,321,-1026,321,-1006,321,-985,321,-965,321,-945,321,-925,321,-905,321,-885,321,-865,321,-845,321,-825,321,-80,321,-60,321,-40,321,-20,321,0,321,20,321,40,321,60,321,80,321,101,321,121,321,141,321,201,321,221,321,362,321,382,321,402,321,422,321,442,321,463,321,483,321,503,321,523,321,543,321,563,321,583,321,603,321,623,321,644,321,664,321,684,321,704,321,724,321,744,321,764,321,784,321,804,321,825,321,845,321,865,321,885,321,905,321,925,321,945,321,965,321,985,321,1006,321,1026,321,1046,321,1066,321,1086,321,1106,321,1126,321,1146,321,1166,321,1187,321,1207,321,1307,321,-1166,338,-1145,338,-1125,338,-1105,338,-1084,338,-1064,338,-1043,338,-1023,338,-1002,338,-982,338,-961,338,-941,338,-920,338,-900,338,-880,338,-859,338,-839,338,-818,338,-798,338,-61,338,-41,338,-20,338,0,338,20,338,41,338,61,338,82,338,368,338,389,338,409,338,430,338,450,338,470,338,491,338,511,338,532,338,552,338,573,338,593,338,614,338,634,338,655,338,675,338,695,338,716,338,736,338,757,338,777,338,798,338,818,338,839,338,859,338,880,338,900,338,920,338,941,338,961,338,982,338,1002,338,1023,338,1043,338,1064,338,1084,338,1105,338,1125,338,1145,338,1166,338,1186,338,1309,338,1330,338,-1203,355,-1183,355,-1162,355,-1141,355,-1120,355,-1099,355,-1078,355,-1057,355,-1036,355,-1015,355,-994,355,-973,355,-952,355,-931,355,-910,355,-890,355,-869,355,-848,355,-827,355,-806,355,-785,355,-764,355,-52,355,-10,355,10,355,31,355,52,355,73,355,94,355,241,355,366,355,387,355,408,355,429,355,450,355,471,355,492,355,513,355,534,355,555,355,576,355,597,355,617,355,638,355,659,355,680,355,701,355,722,355,743,355,764,355,785,355,806,355,827,355,848,355,869,355,890,355,910,355,931,355,952,355,973,355,994,355,1015,355,1036,355,1057,355,1078,355,1099,355,1120,355,1141,355,1162,355,1183,355,1266,355,1287,355,1329,355,1350,355,1371,355,1392,355,-1204,372,-1182,372,-1161,372,-1140,372,-1118,372,-1097,372,-1076,372,-1054,372,-1033,372,-1012,372,-991,372,-969,372,-948,372,-927,372,-905,372,-884,372,-863,372,-841,372,-820,372,-799,372,-778,372,-75,372,-53,372,-32,372,96,372,138,372,224,372,245,372,288,372,309,372,330,372,351,372,373,372,394,372,415,372,437,372,458,372,479,372,501,372,543,372,564,372,586,372,607,372,628,372,650,372,671,372,692,372,714,372,735,372,756,372,778,372,799,372,820,372,841,372,863,372,884,372,905,372,927,372,948,372,969,372,991,372,1012,372,1033,372,1054,372,1076,372,1097,372,1118,372,1140,372,1161,372,1182,372,1204,372,1225,372,1289,372,1395,372,-1222,389,-1200,389,-1178,389,-1156,389,-1135,389,-1113,389,-1091,389,-1069,389,-1047,389,-1025,389,-1004,389,-982,389,-960,389,-938,389,-916,389,-895,389,-873,389,-851,389,-829,389,-807,389,-785,389,-87,389,-65,389,-44,389,-22,389,218,389,284,389,305,389,327,389,349,389,371,389,393,389,415,389,436,389,458,389,480,389,545,389,567,389,589,389,611,389,633,389,655,389,676,389,698,389,720,389,742,389,764,389,785,389,807,389,829,389,851,389,873,389,895,389,916,389,938,389,960,389,982,389,1004,389,1025,389,1047,389,1069,389,1091,389,1113,389,1135,389,1156,389,1265,389,-1241,406,-1219,406,-1196,406,-1174,406,-1152,406,-1129,406,-1107,406,-1084,406,-1062,406,-1040,406,-1017,406,-995,406,-973,406,-950,406,-928,406,-906,406,-883,406,-861,406,-839,406,-816,406,-794,406,-771,406,-749,406,-78,406,-56,406,-34,406,-11,406,168,406,212,406,235,406,302,406,324,406,347,406,369,406,391,406,414,406,436,406,458,406,481,406,548,406,570,406,593,406,615,406,637,406,660,406,682,406,704,406,727,406,749,406,771,406,794,406,816,406,839,406,861,406,883,406,906,406,928,406,950,406,973,406,995,406,1017,406,1040,406,1062,406,1084,406,1107,406,1129,406,1152,406,1174,406,1196,406,1241,406,1263,406,1286,406,-1238,423,-1215,423,-1192,423,-1169,423,-1146,423,-1124,423,-1101,423,-1078,423,-1055,423,-1032,423,-1009,423,-986,423,-963,423,-940,423,-917,423,-894,423,-871,423,-848,423,-825,423,-803,423,-780,423,-757,423,-734,423,-711,423,-69,423,-46,423,-23,423,0,423,23,423,92,423,138,423,206,423,229,423,252,423,275,423,436,423,459,423,527,423,550,423,573,423,596,423,619,423,642,423,665,423,688,423,711,423,734,423,757,423,780,423,803,423,825,423,848,423,871,423,894,423,917,423,940,423,963,423,986,423,1009,423,1032,423,1055,423,1078,423,1101,423,1124,423,1146,423,1169,423,1192,423,1215,423,1238,423,1261,423,1284,423,1399,423,-1232,440,-1208,440,-1184,440,-1161,440,-1137,440,-1113,440,-1089,440,-1066,440,-1042,440,-1018,440,-995,440,-971,440,-947,440,-924,440,-900,440,-876,440,-853,440,-829,440,-805,440,-782,440,-758,440,-734,440,-711,440,0,440,24,440,47,440,71,440,118,440,166,440,189,440,213,440,237,440,261,440,284,440,403,440,426,440,450,440,521,440,545,440,568,440,592,440,616,440,639,440,663,440,687,440,711,440,734,440,758,440,782,440,805,440,829,440,853,440,876,440,900,440,924,440,947,440,971,440,995,440,1018,440,1042,440,1066,440,1089,440,1113,440,1137,440,1161,440,1184,440,1208,440,1232,440,1255,440,1279,440,1303,440,1326,440,1350,440,1421,440,-1228,457,-1204,457,-1180,457,-1155,457,-1131,457,-1107,457,-1082,457,-1058,457,-1034,457,-1009,457,-985,457,-961,457,-936,457,-912,457,-888,457,-864,457,-839,457,-815,457,-791,457,-766,457,-742,457,-718,457,-693,457,-669,457,-645,457,-620,457,12,457,36,457,61,457,85,457,109,457,158,457,182,457,207,457,231,457,255,457,280,457,401,457,426,457,450,457,474,457,547,457,572,457,596,457,620,457,645,457,669,457,693,457,718,457,742,457,766,457,791,457,815,457,839,457,864,457,888,457,912,457,936,457,961,457,985,457,1009,457,1034,457,1058,457,1082,457,1107,457,1131,457,1155,457,1180,457,1204,457,1228,457,1253,457,1277,457,1301,457,1326,457,1350,457,1374,457,1496,457,-1221,474,-1196,474,-1171,474,-1145,474,-1120,474,-1095,474,-1070,474,-1045,474,-1020,474,-994,474,-969,474,-944,474,-919,474,-894,474,-869,474,-843,474,-818,474,-793,474,-768,474,-743,474,-717,474,-692,474,-667,474,-13,474,13,474,38,474,63,474,88,474,113,474,138,474,164,474,189,474,214,474,239,474,264,474,290,474,315,474,340,474,365,474,390,474,415,474,441,474,466,474,491,474,516,474,541,474,566,474,592,474,617,474,642,474,667,474,692,474,717,474,743,474,768,474,793,474,818,474,843,474,869,474,894,474,919,474,944,474,969,474,994,474,1020,474,1045,474,1070,474,1095,474,1120,474,1145,474,1171,474,1196,474,1221,474,1246,474,1271,474,1297,474,1322,474,1347,474,1372,474,1422,474,-1243,491,-1217,491,-1191,491,-1165,491,-1140,491,-1114,491,-1088,491,-1062,491,-1036,491,-1010,491,-984,491,-958,491,-932,491,-906,491,-881,491,-855,491,-829,491,-803,491,-777,491,-751,491,-725,491,-699,491,-647,491,-622,491,-570,491,-544,491,0,491,26,491,52,491,78,491,104,491,129,491,155,491,181,491,207,491,233,491,259,491,285,491,311,491,337,491,363,491,388,491,414,491,440,491,466,491,492,491,518,491,544,491,570,491,596,491,622,491,647,491,673,491,699,491,725,491,751,491,777,491,803,491,829,491,855,491,881,491,906,491,932,491,958,491,984,491,1010,491,1036,491,1062,491,1088,491,1114,491,1140,491,1165,491,1191,491,1217,491,1243,491,1269,491,1295,491,1321,491,1347,491,1373,491,1399,491,1424,491,-1263,508,-1236,508,-1209,508,-1182,508,-1155,508,-1128,508,-1101,508,-1075,508,-1048,508,-1021,508,-994,508,-967,508,-940,508,-913,508,-887,508,-860,508,-833,508,-806,508,-779,508,-752,508,-725,508,-699,508,-672,508,-645,508,-618,508,-564,508,-27,508,0,508,27,508,54,508,81,508,107,508,134,508,161,508,188,508,215,508,242,508,269,508,296,508,322,508,349,508,376,508,403,508,430,508,457,508,484,508,510,508,537,508,564,508,591,508,618,508,645,508,672,508,699,508,725,508,752,508,779,508,806,508,833,508,860,508,887,508,913,508,940,508,967,508,994,508,1021,508,1048,508,1075,508,1101,508,1128,508,1155,508,1182,508,1209,508,1236,508,1263,508,1290,508,1316,508,1343,508,1370,508,1397,508,1424,508,-1284,525,-1256,525,-1228,525,-1200,525,-1172,525,-1144,525,-1116,525,-1088,525,-1060,525,-1033,525,-1005,525,-977,525,-949,525,-921,525,-893,525,-865,525,-837,525,-781,525,-753,525,-726,525,-698,525,-670,525,-642,525,-614,525,-586,525,-84,525,-28,525,0,525,56,525,84,525,112,525,140,525,167,525,195,525,223,525,251,525,279,525,307,525,335,525,363,525,391,525,419,525,447,525,474,525,502,525,530,525,558,525,586,525,614,525,642,525,670,525,698,525,726,525,753,525,781,525,809,525,837,525,865,525,893,525,921,525,949,525,977,525,1005,525,1033,525,1060,525,1088,525,1116,525,1144,525,1172,525,1200,525,1228,525,1256,525,1284,525,1312,525,1340,525,1367,525,1395,525,1423,525,-1655,542,-1277,542,-1248,542,-1219,542,-1190,542,-1161,542,-1132,542,-1103,542,-1074,542,-1045,542,-1016,542,-987,542,-958,542,-929,542,-900,542,-871,542,-842,542,-784,542,-755,542,-726,542,-697,542,-668,542,-639,542,-610,542,-581,542,-87,542,-29,542,174,542,203,542,232,542,261,542,290,542,319,542,348,542,377,542,406,542,435,542,465,542,494,542,523,542,552,542,581,542,610,542,639,542,668,542,697,542,726,542,755,542,784,542,813,542,842,542,871,542,900,542,929,542,958,542,987,542,1016,542,1045,542,1074,542,1103,542,1132,542,1161,542,1190,542,1219,542,1248,542,1277,542,1306,542,1335,542,1365,542,1394,542,1568,542,1597,542,-1603,559,-1331,559,-1301,559,-1271,559,-1240,559,-1210,559,-1180,559,-1150,559,-1119,559,-1089,559,-1059,559,-1029,559,-998,559,-968,559,-938,559,-908,559,-877,559,-756,559,-726,559,-696,559,-666,559,-635,559,-61,559,-30,559,91,559,121,559,212,559,242,559,272,559,303,559,333,559,363,559,393,559,424,559,454,559,484,559,514,559,545,559,575,559,605,559,635,559,666,559,696,559,726,559,756,559,787,559,817,559,847,559,877,559,908,559,938,559,968,559,998,559,1029,559,1059,559,1089,559,1119,559,1150,559,1180,559,1210,559,1240,559,1271,559,1301,559,1331,559,1361,559,1573,559,1603,559,-1322,576,-1290,576,-1258,576,-1227,576,-1195,576,-1163,576,-1131,576,-1099,576,-1067,576,-1035,576,-1004,576,-972,576,-940,576,-749,576,-717,576,-685,576,-653,576,-621,576,-48,576,143,576,271,576,303,576,335,576,366,576,398,576,430,576,462,576,494,576,526,576,558,576,589,576,621,576,653,576,685,576,717,576,749,576,781,576,812,576,844,576,876,576,908,576,940,576,972,576,1004,576,1035,576,1067,576,1099,576,1131,576,1163,576,1195,576,1227,576,1258,576,1290,576,1322,576,1354,576,1386,576,1577,576,1609,576,-1617,593,-1583,593,-1550,593,-1517,593,-1383,593,-1350,593,-1317,593,-1283,593,-1250,593,-1217,593,-1183,593,-1150,593,-1117,593,-1083,593,-1050,593,-1017,593,-983,593,-950,593,-750,593,-717,593,-650,593,83,593,117,593,150,593,183,593,250,593,283,593,317,593,350,593,383,593,417,593,450,593,483,593,517,593,550,593,583,593,617,593,650,593,683,593,717,593,750,593,783,593,817,593,850,593,883,593,917,593,950,593,983,593,1017,593,1050,593,1083,593,1117,593,1150,593,1183,593,1217,593,1250,593,1283,593,1317,593,1350,593,1383,593,1417,593,1550,593,1617,593,-1625,610,-1590,610,-1555,610,-1520,610,-1485,610,-1450,610,-1416,610,-1381,610,-1346,610,-1311,610,-1276,610,-1241,610,-1206,610,-1171,610,-1136,610,-1101,610,-1066,610,-1031,610,-996,610,-961,610,-751,610,-717,610,-472,610,-437,610,52,610,87,610,122,610,157,610,227,610,262,610,297,610,332,610,367,610,402,610,437,610,472,610,507,610,542,610,577,610,612,610,647,610,682,610,717,610,751,610,786,610,821,610,856,610,891,610,926,610,961,610,996,610,1031,610,1066,610,1101,610,1136,610,1171,610,1206,610,1241,610,1276,610,1311,610,1346,610,1381,610,1416,610,1450,610,1485,610,1520,610,1555,610,1660,610,1695,610,-1633,627,-1596,627,-1559,627,-1522,627,-1485,627,-1447,627,-1410,627,-1373,627,-1336,627,-1299,627,-1262,627,-1225,627,-1188,627,-1151,627,-1113,627,-1076,627,-1039,627,-1002,627,-965,627,-928,627,-705,627,-482,627,-445,627,111,627,148,627,223,627,260,627,297,627,334,627,371,627,408,627,445,627,482,627,520,627,557,627,594,627,631,627,668,627,705,627,742,627,779,627,816,627,854,627,891,627,928,627,965,627,1002,627,1039,627,1076,627,1113,627,1151,627,1188,627,1225,627,1262,627,1299,627,1336,627,1373,627,1410,627,1447,627,1485,627,1522,627,1559,627,1596,627,1633,627,1670,627,1707,627,1744,627,1781,627,-1604,644,-1565,644,-1526,644,-1487,644,-1448,644,-1409,644,-1370,644,-1330,644,-1291,644,-1252,644,-1213,644,-1174,644,-1135,644,-1096,644,-1057,644,-1017,644,-978,644,-939,644,-900,644,-861,644,-822,644,-704,644,-665,644,-509,644,-470,644,-430,644,-196,644,-157,644,117,644,157,644,196,644,274,644,313,644,391,644,430,644,470,644,509,644,548,644,587,644,626,644,665,644,704,644,743,644,783,644,822,644,861,644,900,644,939,644,978,644,1017,644,1057,644,1096,644,1135,644,1174,644,1213,644,1252,644,1291,644,1330,644,1370,644,1409,644,1448,644,1487,644,1526,644,1565,644,1604,644,1643,644,1683,644,1722,644,1761,644,-1695,661,-1653,661,-1612,661,-1570,661,-1528,661,-1486,661,-1444,661,-1402,661,-1360,661,-1319,661,-1277,661,-1235,661,-1193,661,-1151,661,-1109,661,-1067,661,-1026,661,-984,661,-942,661,-900,661,-858,661,-816,661,-774,661,-733,661,-691,661,-649,661,-607,661,-565,661,-523,661,-481,661,-440,661,-398,661,-356,661,-314,661,-272,661,-230,661,-188,661,-147,661,-105,661,-63,661,-21,661,21,661,63,661,105,661,356,661,398,661,440,661,-1755,678,-1710,678,-1665,678,-1620,678,-1575,678,-1530,678,-1485,678,-1440,678,-1395,678,-1350,678,-1305,678,-1260,678,-1215,678,-1170,678,-1125,678,-1080,678,-1035,678,-990,678,-945,678,-900,678,-855,678,-810,678,-765,678,-720,678,-675,678,-630,678,-585,678,-540,678,-495,678,-450,678,-405,678,-360,678,-315,678,-270,678,-225,678,-180,678,-135,678,-90,678,-45,678,0,678,45,678,90,678,135,678,405,678,-1630,695,-1581,695,-1532,695,-1484,695,-1435,695,-1289,695,-1143,695,-1095,695,-1046,695,-851,695,-754,695,-705,695,-462,695,-414,695,-365,695,-316,695,-268,695,219,695,268,695,316,695,608,695,705,695,754,695,803,695,851,695,900,695,949,695,997,695,1046,695,1095,695,1143,695,1192,695,1241,695,1289,695,1338,695,1386,695,1435,695,1484,695,1532,695,1581,695,1630,695,1678,695,1727,695,1776,695,-1747,712,-1694,712,-1641,712,-1588,712,-1535,712,-1482,712,-1429,712,-1376,712,-1324,712,-1271,712,-1218,712,-1165,712,-1112,712,-1059,712,-1006,712,-953,712,-900,712,-847,712,-794,712,-741,712,-688,712,-635,712,-582,712,-529,712,-476,712,-424,712,-371,712,-318,712,-265,712,-212,712,-159,712,-106,712,-53,712,0,712,53,712,106,712,159,712,212,712,265,712,318,712,371,712,424,712,476,712,529,712,582,712,635,712,688,712,741,712,794,712,847,712,900,712,953,712,1006,712,1059,712,1112,712,1165,712,1218,712,1271,712,1324,712,1376,712,1429,712,1482,712,1535,712,1588,712,1641,712,1694,712,1747,712,-1190,729,-1132,729,-1074,729,-1016,729,-842,729,-784,729,-494,729,-435,729,-377,729,-319,729,-261,729,552,729,842,729,900,729,958,729,1016,729,1074,729,1132,729,1190,729,1248,729,-900,746,-836,746,-514,746,-450,746,-386,746,-321,746,-257,746,579,746,900,746,964,746,1029,746,1093,746,-1188,763,-900,763,-684,763,-612,763,-540,763,-468,763,-396,763,-324,763,-252,763,1044,763,1116,763,-1145,780,-818,780,-655,780,-573,780,-491,780,-409,780,-327,780,-245,780,164,780,-900,797,-805,797,-616,797,-521,797,-426,797,-332,797,-237,797,237,797,995,797]</script>
+<script>
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isRec = new URLSearchParams(location.search).get('rec') === '1';
+
+  try {
+    if (window.CSS && CSS.registerProperty) {
+      CSS.registerProperty({ name: '--hl', syntax: '<number>', inherits: false, initialValue: '1' });
+    }
+  } catch (_) {}
+
+  const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+  const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const hwrap = document.getElementById('hwrap');
+  const hero = document.getElementById('top');
+  const hcopy = document.getElementById('hcopy');
+  const gwrap = document.getElementById('gwrap');
+  const canvas = document.getElementById('globe');
+  const ctx = canvas.getContext('2d');
+  const hz = document.getElementById('hz');
+  const logoEl = document.querySelector('.logo');
+  const navLinks = Array.from(document.querySelectorAll('.vnav a'));
+  const overEl = document.querySelector('.over');
+  const hlLines = Array.from(document.querySelectorAll('#hl .ln'));
+  const ledeEl = document.querySelector('.lede');
+  const btnsEl = document.querySelector('.btns');
+
+  const track = document.getElementById('services');
+  const scene = document.getElementById('scene');
+  const video = document.getElementById('svid');
+  const giant = document.getElementById('giant');
+  const strip = document.getElementById('strip');
+  const spdEl = document.getElementById('spd');
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const cardTexts = cards.map((c) => [c.querySelector('.card-t'), c.querySelector('.card-b')]);
+
+  let vw = 1440, vh = 900;
+  let uc = 1, uv = 1, us = 1, u = 1, up = 1;
+  let isPort = false, isLand = false, isHp = false, isSticky = true;
+  let heroH = 900, hwrapH = 1485;
+  let trackTop = 0, A = 2.4, B = 2.0;
+  let stripW = 0, giantW = 0;
+
+  const VID_1080 = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4';
+  const VID_720 = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4';
+  let currentVidSrc = '';
+
+  function selectVideoSource() {
+    const target = vw <= 900 ? VID_720 : VID_1080;
+    if (currentVidSrc !== target) {
+      currentVidSrc = target;
+      video.src = target;
+      video.load();
+    }
+  }
+
+  function layout() {
+    vw = root.clientWidth;
+    vh = root.clientHeight;
+
+    isPort = vw <= vh;
+    isLand = vw > vh && vh < 500;
+    isHp = isPort || isLand || vw < 768;
+    isSticky = !isPort && !isLand;
+
+    root.classList.toggle('m-port', isPort);
+    root.classList.toggle('m-land', isLand);
+    root.classList.toggle('m-hp', isHp);
+    root.classList.toggle('sticky', isSticky);
+
+    uc = vh < 520
+      ? Math.min(vw / 1440, Math.max(vh / 900, 0.6))
+      : Math.min(vw / 1440, vh / 900);
+    us = vw / 1440;
+    if (isLand) {
+      u = vh / 430;
+    } else if (isHp) {
+      u = Math.min(vw / 430, 1.4);
+    } else {
+      u = Math.min(vw / 1440, vh / 960);
+    }
+
+    root.style.setProperty('--uc', uc + 'px');
+    root.style.setProperty('--us', us + 'px');
+    root.style.setProperty('--u', u + 'px');
+
+    if (isLand) {
+      hero.style.height = 'auto';
+      const copyBottom = hcopy.offsetTop + hcopy.offsetHeight;
+      heroH = Math.max(vh, 900 * uc, copyBottom + 28);
+      hero.style.height = heroH + 'px';
+    } else {
+      hero.style.height = '';
+      heroH = hero.offsetHeight || vh;
+    }
+
+    uv = Math.max(vw / 1440, heroH / 900);
+    up = (1.25 * vw) / 800;
+    root.style.setProperty('--uv', uv + 'px');
+
+    hwrapH = isSticky ? 1.65 * vh : Math.max(1.65 * vh, heroH + 0.12 * vh);
+    hwrap.style.height = hwrapH + 'px';
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const gw = gwrap.clientWidth || vw;
+    const gh = gwrap.clientHeight || heroH;
+    if (canvas.width !== Math.round(gw * dpr) || canvas.height !== Math.round(gh * dpr)) {
+      canvas.width = Math.round(gw * dpr);
+      canvas.height = Math.round(gh * dpr);
+    }
+
+    selectVideoSource();
+    let vW, vH, vLeft, vTop;
+    if (isHp) {
+      vW = 1.55 * vw;
+      vH = vW * (1080 / 1920);
+      vLeft = 0.5 * vw - 0.4 * vW;
+      vTop = 0.36 * vh - 0.448 * vH;
+    } else {
+      const s = Math.max(vw / 1920, vh / 1080);
+      vW = 1920 * s;
+      vH = 1080 * s;
+      vLeft = (vw - vW) / 2;
+      vTop = (vh - vH) / 2;
+    }
+    video.style.width = vW + 'px';
+    video.style.height = vH + 'px';
+    video.style.left = vLeft + 'px';
+    video.style.top = vTop + 'px';
+
+    scene.style.setProperty('--edge-px', (vTop + 0.448 * vH) + 'px');
+    scene.style.setProperty('--bg-split', (vTop + 0.9 * vH) + 'px');
+
+    stripW = strip.scrollWidth;
+    giantW = giant.scrollWidth;
+    A = 2.4;
+    B = ((stripW + 0.45 * vw) / vw) * 1.1;
+    track.style.height = (1 + A + B) * vh + 'px';
+    trackTop = track.getBoundingClientRect().top + window.scrollY;
+  }
+
+  const DEG = Math.PI / 180;
+  const rawDots = JSON.parse(document.getElementById('landdots').textContent);
+  const landVecs = new Float32Array((rawDots.length / 2) * 3);
+  for (let i = 0, j = 0; i < rawDots.length; i += 2, j += 3) {
+    const lon = (rawDots[i] / 10) * DEG;
+    const lat = (rawDots[i + 1] / 10) * DEG;
+    const cl = Math.cos(lat);
+    landVecs[j] = cl * Math.sin(lon);
+    landVecs[j + 1] = Math.sin(lat);
+    landVecs[j + 2] = cl * Math.cos(lon);
+  }
+
+  function toVec(latDeg, lonDeg) {
+    const lat = latDeg * DEG, lon = lonDeg * DEG, cl = Math.cos(lat);
+    return [cl * Math.sin(lon), Math.sin(lat), cl * Math.cos(lon)];
+  }
+
+  const cities = [
+    { name: 'MAIN GATE', v: toVec(51.92, 4.48) },
+    { name: 'LIBRARY', v: toVec(6.45, 3.39) },
+    { name: 'ENG BLOCK', v: toVec(-23.96, -46.33) }
+  ];
+
+  function buildArc(a, b, steps = 56) {
+    const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
+    const omega = Math.acos(dot);
+    const sinO = Math.sin(omega);
+    const liftAmp = 0.07 + (0.42 * omega) / Math.PI;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const s = i / steps;
+      const w0 = sinO > 1e-5 ? Math.sin((1 - s) * omega) / sinO : 1 - s;
+      const w1 = sinO > 1e-5 ? Math.sin(s * omega) / sinO : s;
+      const lift = 1 + liftAmp * Math.sin(Math.PI * s);
+      pts.push([
+        (a[0] * w0 + b[0] * w1) * lift,
+        (a[1] * w0 + b[1] * w1) * lift,
+        (a[2] * w0 + b[2] * w1) * lift
+      ]);
+    }
+    return pts;
+  }
+
+  const arcs = [
+    buildArc(cities[0].v, cities[2].v),
+    buildArc(cities[0].v, cities[1].v),
+    buildArc(cities[1].v, cities[2].v)
+  ];
+
+  const TILT = 9 * DEG, COS_T = Math.cos(TILT), SIN_T = Math.sin(TILT);
+
+  function drawGlobe(t) {
+    const gw = gwrap.clientWidth || vw;
+    const gh = gwrap.clientHeight || heroH;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, gw, gh);
+
+    const fade = reducedMotion ? 1 : 1 - Math.pow(1 - clamp(t / 1.1), 3);
+    if (fade <= 0.001) { ctx.restore(); return; }
+    ctx.globalAlpha = fade;
+
+    const scale = isPort ? up : uv;
+    const ox = vw - 1440 * scale;
+    const oy = isPort ? 16 - 130 * scale : Math.min(0, (heroH - 900 * scale) / 2);
+    const cx = ox + 1166 * scale;
+    const cy = oy + 530 * scale;
+    const R = 400 * scale;
+
+    const haze = ctx.createRadialGradient(cx - 0.05 * R, cy + 0.08 * R, 0.9 * R, cx - 0.05 * R, cy + 0.08 * R, 1.5 * R);
+    haze.addColorStop(0, 'rgba(47,99,255,0.55)');
+    haze.addColorStop(0.12, 'rgba(90,128,255,0.32)');
+    haze.addColorStop(0.4, 'rgba(169,188,255,0.16)');
+    haze.addColorStop(1, 'rgba(238,242,255,0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, gw, gh);
+
+    const bodyGrad = ctx.createRadialGradient(cx + 0.3 * R, cy - 0.42 * R, 0.05 * R, cx + 0.1 * R, cy - 0.15 * R, 1.25 * R);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(0.55, '#f6f8ff');
+    bodyGrad.addColorStop(0.85, '#e8eeff');
+    bodyGrad.addColorStop(1, '#d5dfff');
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = bodyGrad; ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+    const innerRim = ctx.createRadialGradient(cx, cy, 0.8 * R, cx, cy, R);
+    innerRim.addColorStop(0, 'rgba(47,99,255,0)');
+    innerRim.addColorStop(0.75, 'rgba(47,99,255,0.10)');
+    innerRim.addColorStop(1, 'rgba(47,99,255,0.42)');
+    ctx.fillStyle = innerRim;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    const innerBL = ctx.createLinearGradient(cx - 0.8 * R, cy + 0.8 * R, cx + 0.2 * R, cy - 0.2 * R);
+    innerBL.addColorStop(0, 'rgba(47,99,255,0.30)');
+    innerBL.addColorStop(1, 'rgba(47,99,255,0)');
+    ctx.fillStyle = innerBL;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    const viewLon = (reducedMotion ? -10 : -10 - t * 2.4) * DEG;
+    const cosV = Math.cos(viewLon), sinV = Math.sin(viewLon);
+
+    const buckets = [[], [], [], [], []];
+    const baseDotR = Math.max(0.9, 1.75 * scale);
+    for (let i = 0; i < landVecs.length; i += 3) {
+      const vx = landVecs[i], vy = landVecs[i + 1], vz = landVecs[i + 2];
+      const x1 = vx * cosV - vz * sinV;
+      const z1 = vz * cosV + vx * sinV;
+      const y2 = vy * COS_T - z1 * SIN_T;
+      const z2 = vy * SIN_T + z1 * COS_T;
+      if (z2 > 0.02) {
+        const b = Math.min(4, Math.floor(z2 * 5.5));
+        buckets[b].push(cx + R * x1, cy - R * y2, baseDotR * (0.5 + 0.5 * Math.sqrt(z2)));
+      }
+    }
+
+    ctx.fillStyle = '#111111';
+    for (let b = 0; b < 5; b++) {
+      const arr = buckets[b];
+      if (!arr.length) continue;
+      ctx.globalAlpha = fade * (0.22 + b * 0.19);
+      ctx.beginPath();
+      for (let k = 0; k < arr.length; k += 3) {
+        const px = arr[k], py = arr[k + 1], pr = arr[k + 2];
+        ctx.moveTo(px + pr, py);
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = fade;
+    ctx.restore();
+
+    ctx.lineWidth = Math.max(1, 1.4 * scale);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(47,99,255,0.38)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 0.8, -2.4, -0.3); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke();
+
+    ctx.lineWidth = Math.max(1, 1.15 * scale);
+    ctx.strokeStyle = '#2f63ff';
+    for (let aIdx = 0; aIdx < arcs.length; aIdx++) {
+      const prog = reducedMotion ? 1 : clamp((t - (1.0 + aIdx * 0.18)) / 1.1);
+      if (prog <= 0) continue;
+      const pts = arcs[aIdx];
+      const maxPt = prog * (pts.length - 1);
+      const lastFull = Math.floor(maxPt);
+      const frac = maxPt - lastFull;
+
+      ctx.globalAlpha = fade * 0.8;
+      ctx.beginPath();
+      let drawing = false;
+      for (let i = 0; i <= Math.min(lastFull + 1, pts.length - 1); i++) {
+        let p = pts[i];
+        if (i === lastFull + 1) {
+          const prev = pts[lastFull];
+          p = [prev[0] + (p[0] - prev[0]) * frac, prev[1] + (p[1] - prev[1]) * frac, prev[2] + (p[2] - prev[2]) * frac];
+        }
+        const x1 = p[0] * cosV - p[2] * sinV;
+        const z1 = p[2] * cosV + p[0] * sinV;
+        const y2 = p[1] * COS_T - z1 * SIN_T;
+        const z2 = p[1] * SIN_T + z1 * COS_T;
+        const visible = z2 > 0 || (x1 * x1 + y2 * y2 > 1);
+        const sx = cx + R * x1, sy = cy - R * y2;
+        if (visible) {
+          if (!drawing) { ctx.moveTo(sx, sy); drawing = true; } else { ctx.lineTo(sx, sy); }
+        } else { drawing = false; }
+      }
+      ctx.stroke();
+    }
+
+    const pinR = Math.max(3, 4.6 * scale);
+    const labelSize = isPort ? Math.max(9.5, 12.5 * scale) : 12.5 * scale;
+    ctx.font = `500 ${labelSize}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0.05em';
+
+    for (let i = 0; i < cities.length; i++) {
+      const pinProg = reducedMotion ? 1 : clamp((t - (0.8 + i * 0.16)) / 0.6);
+      if (pinProg <= 0) continue;
+      const v = cities[i].v;
+      const x1 = v[0] * cosV - v[2] * sinV;
+      const z1 = v[2] * cosV + v[0] * sinV;
+      const y2 = v[1] * COS_T - z1 * SIN_T;
+      const z2 = v[1] * SIN_T + z1 * COS_T;
+      const alpha = clamp(z2 * 5) * pinProg;
+      if (alpha <= 0.01) continue;
+
+      const sx = cx + R * x1, sy = cy - R * y2;
+      ctx.globalAlpha = fade * alpha;
+      ctx.beginPath(); ctx.arc(sx, sy, pinR, 0, Math.PI * 2); ctx.fillStyle = '#2f63ff'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.fillStyle = '#111111';
+      ctx.fillText(cities[i].name, sx, sy - (pinR + 0.55 * labelSize));
+    }
+
+    ctx.restore();
+  }
+
+  function glitchReveal(el, delay, onDone) {
+    if (reducedMotion) {
+      el.classList.remove('ent');
+      if (onDone) onDone();
+      return;
+    }
+    const anim = el.animate([
+      { offset: 0, opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-0.05em)', textShadow: '-0.12em 0 0 rgba(47,99,255,0.8), 0.07em 0 0 rgba(17,17,17,0.25)' },
+      { offset: 0.30, opacity: 1, clipPath: 'inset(0 38% 0 0)', transform: 'translateX(0.035em)', textShadow: '0.09em 0 0 rgba(47,99,255,0.65), -0.05em 0 0 rgba(17,17,17,0.3)' },
+      { offset: 0.55, opacity: 0.8, clipPath: 'inset(0 0 0 0)', transform: 'translateX(-0.018em)', textShadow: '-0.045em 0 0 rgba(47,99,255,0.55), 0.025em 0 0 rgba(17,17,17,0.2)' },
+      { offset: 0.78, opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'translateX(0.008em)', textShadow: '0.015em 0 0 rgba(47,99,255,0.35), none' },
+      { offset: 1, opacity: 1, clipPath: 'inset(0 0 0 0)', transform: 'none', textShadow: 'none' }
+    ], { duration: 900, delay, easing: 'steps(14, end)', fill: 'backwards' });
+    anim.onfinish = () => { el.classList.remove('ent'); if (onDone) onDone(); };
+  }
+
+  function fadeUp(el, dist, duration, delay = 0) {
+    if (reducedMotion) { el.classList.remove('ent'); return; }
+    const anim = el.animate([
+      { opacity: 0, transform: `translateY(${dist}px)` },
+      { opacity: 1, transform: 'none' }
+    ], { duration, delay, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' });
+    anim.onfinish = () => { el.classList.remove('ent'); };
+  }
+
+  let headlineRevealDone = reducedMotion;
+
+  function runHeroIntro() {
+    if (reducedMotion) { root.classList.add('anim-done'); return; }
+    fadeUp(logoEl, 8, 700, 0);
+    navLinks.forEach((a, i) => fadeUp(a, 8, 700, 70 + i * 70));
+    fadeUp(overEl, 10, 700, 150);
+    hlLines.forEach((ln, i) => {
+      glitchReveal(ln, 260 + i * 130, i === hlLines.length - 1 ? () => { headlineRevealDone = true; } : null);
+    });
+    fadeUp(ledeEl, 14, 800, 900);
+    fadeUp(btnsEl, 14, 800, 1040);
+    setTimeout(() => { root.classList.add('anim-done'); headlineRevealDone = true; }, 4000);
+  }
+
+  const sph = document.getElementById('sph');
+  const sphImg = sph.querySelector('i');
+  const sintro = document.getElementById('sintro');
+  const sbigLines = Array.from(document.querySelectorAll('#sbig .ln'));
+  const statItems = Array.from(document.querySelectorAll('#snums li'));
+
+  function formatStat(val, type, suffix) {
+    if (type === 'dec') return val.toFixed(1) + suffix;
+    const rounded = Math.round(val);
+    const str = rounded >= 1000 ? String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') : String(rounded);
+    return str + suffix;
+  }
+
+  function initStatsObservers() {
+    if (reducedMotion) {
+      statItems.forEach((li) => {
+        li.classList.remove('ent');
+        if (li.dataset.type !== 'static') {
+          li.querySelector('.n').textContent = formatStat(parseFloat(li.dataset.target), li.dataset.type, li.dataset.suffix);
+        }
+      });
+      return;
+    }
+
+    const obsOpts = { threshold: 0, rootMargin: '0px 0px -15% 0px' };
+
+    new IntersectionObserver((entries, o) => {
+      if (!entries[0].isIntersecting) return;
+      o.disconnect();
+      sph.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1100, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'both' });
+      sphImg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 1600, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' });
+      fadeUp(sintro, 14, 900, 250);
+    }, obsOpts).observe(sph);
+
+    new IntersectionObserver((entries, o) => {
+      if (!entries[0].isIntersecting) return;
+      o.disconnect();
+      sbigLines.forEach((ln, i) => glitchReveal(ln, i * 130));
+    }, obsOpts).observe(document.getElementById('sbig'));
+
+    const numObs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const li = entry.target;
+        numObs.unobserve(li);
+        fadeUp(li, 12, 700, 0);
+        const numEl = li.querySelector('.n');
+        glitchReveal(numEl, 60);
+        if (li.previousElementSibling) {
+          li.animate([{ '--hl': 0 }, { '--hl': 1 }], { duration: 900, delay: 60, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'backwards' });
+        }
+        const type = li.dataset.type;
+        if (type !== 'static') {
+          const target = parseFloat(li.dataset.target);
+          const suffix = li.dataset.suffix;
+          const start = performance.now() + 60;
+          const tickCount = (now) => {
+            const k = clamp((now - start) / 1600);
+            if (now >= start) numEl.textContent = formatStat(target * easeOutCubic(k), type, suffix);
+            if (k < 1) requestAnimationFrame(tickCount);
+          };
+          requestAnimationFrame(tickCount);
+        }
+      }
+    }, obsOpts);
+    statItems.forEach((li) => numObs.observe(li));
+  }
+
+  let vidDuration = 4.041667;
+  video.addEventListener('loadedmetadata', () => {
+    if (video.duration && isFinite(video.duration)) vidDuration = video.duration;
+  });
+
+  let curVidTime = 0, targetVidTime = 0, isSeeking = false;
+  video.addEventListener('seeked', () => {
+    isSeeking = false;
+    if (Math.abs(targetVidTime - video.currentTime) > 1 / 60) {
+      isSeeking = true;
+      video.currentTime = targetVidTime;
+    }
+  });
+
+  let prevScrollY = window.scrollY, prevFrameTime = performance.now(), smoothSpeed = 0, speedDisplay = -1;
+
+  function updateScrollDriven(scrollY, tSec, scriptedSpeed = null) {
+    const e = (hwrapH - scrollY) / vh - 0.47;
+    const edge = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
+    const hzOpacity = 1 - easeInOutQuad(clamp((-0.12 - e) / 0.4));
+
+    if (hzOpacity < 0.002 || e > 1.04) {
+      hz.style.display = 'none';
+    } else {
+      hz.style.display = 'block';
+      hz.style.opacity = hzOpacity.toFixed(4);
+      const Rx = Math.max(0.75 * vw, 0.9 * vh);
+      const Ry = 0.72 * vh;
+      const centreY = edge * vh - Ry;
+      hz.style.background = `radial-gradient(${Rx.toFixed(1)}px ${Ry.toFixed(1)}px at 50% ${centreY.toFixed(1)}px, ` +
+        `rgba(255,255,255,0) 0px, ` +
+        `rgba(238,242,255,0) ${(0.985 * Rx).toFixed(1)}px, ` +
+        `rgba(214,224,255,0.6) ${(1.0 * Rx).toFixed(1)}px, ` +
+        `#9fb2ff ${(1.06 * Rx).toFixed(1)}px, ` +
+        `#5a80ff ${(1.14 * Rx).toFixed(1)}px, ` +
+        `#2f63ff ${(1.236 * Rx).toFixed(1)}px, ` +
+        `#5a80ff ${(1.32 * Rx).toFixed(1)}px, ` +
+        `#a9bcff ${(1.42 * Rx).toFixed(1)}px, ` +
+        `#dfe6ff ${(1.53 * Rx).toFixed(1)}px, ` +
+        `#ffffff ${(1.65 * Rx).toFixed(1)}px)`;
+    }
+
+    hero.style.visibility = isSticky && e < -0.06 ? 'hidden' : 'visible';
+
+    const k = clamp((0.95 - e) / 0.42);
+    hcopy.style.opacity = String(1 - k);
+    hcopy.style.transform = k > 0 ? `translateY(${(-5 * k).toFixed(3)}vh)` : '';
+
+    const navOp = String(1 - clamp((0.85 - e) / 0.4));
+    logoEl.style.opacity = navOp;
+    navLinks.forEach((a) => { a.style.opacity = navOp; });
+
+    if (headlineRevealDone) {
+      const j = k > 0 && k < 1 ? (((Math.floor(k * 16) * 9301 + 49297) % 233280) / 233280 - 0.5) : 0;
+      const clipPct = (k * k * 100).toFixed(2);
+      for (let i = 0; i < hlLines.length; i++) {
+        const ln = hlLines[i];
+        if (k <= 0) {
+          ln.style.transform = ''; ln.style.textShadow = ''; ln.style.clipPath = '';
+        } else {
+          const o = j * 0.09 * (i % 2 === 0 ? 1 : -1);
+          ln.style.transform = `translateX(${o.toFixed(4)}em)`;
+          ln.style.textShadow = `${(-1.6 * o).toFixed(4)}em 0 0 rgba(47,99,255,${(0.7 * k + 0.15).toFixed(3)}), ${(0.8 * o).toFixed(4)}em 0 0 rgba(17,17,17,0.25)`;
+          ln.style.clipPath = `inset(0 ${clipPct}% 0 0)`;
+        }
+      }
+    }
+
+    canvas.style.opacity = String(0.45 + 0.55 * clamp(e / 0.7));
+    if (e >= -0.1) drawGlobe(tSec);
+
+    const q = clamp((scrollY - trackTop) / (A * vh));
+    targetVidTime = q * (vidDuration - 1 / 48);
+    scene.style.setProperty('--ph', q >= 0.94 ? '1' : '0');
+
+    const r = clamp((scrollY - trackTop - A * vh) / (B * vh));
+    const stripX = vw - r * (stripW + 0.45 * vw);
+    const giantX = vw - r * (giantW + vw);
+    strip.style.transform = `translateX(${stripX.toFixed(2)}px)`;
+    giant.style.transform = `translateX(${giantX.toFixed(2)}px)`;
+
+    for (let i = 0; i < cards.length; i++) {
+      const cardLeft = stripX + cards[i].offsetLeft;
+      const s = clamp((0.98 - cardLeft / vw) / 0.3, -0.4, 1.6) * 100;
+      const s1 = (s - 34).toFixed(1) + '%', s2 = (s - 6).toFixed(1) + '%', s3 = (s + 26).toFixed(1) + '%';
+      const [ct, cb] = cardTexts[i];
+      ct.style.setProperty('--s1', s1); ct.style.setProperty('--s2', s2); ct.style.setProperty('--s3', s3);
+      cb.style.setProperty('--s1', s1); cb.style.setProperty('--s2', s2); cb.style.setProperty('--s3', s3);
+    }
+
+    if (scriptedSpeed !== null) {
+      const sp = Math.min(99, Math.round(scriptedSpeed));
+      if (sp !== speedDisplay) { speedDisplay = sp; spdEl.textContent = String(sp).padStart(2, '0') + ' KM/H'; }
+    }
+  }
+
+  const startTime = performance.now();
+  function frame(now) {
+    const dt = Math.max(0.001, (now - prevFrameTime) / 1000);
+    prevFrameTime = now;
+    const scrollY = window.scrollY;
+    const tSec = (now - startTime) / 1000;
+
+    const instantSpeed = Math.abs(scrollY - prevScrollY) / dt / 32;
+    prevScrollY = scrollY;
+    smoothSpeed += (instantSpeed - smoothSpeed) * 0.1;
+    const sp = Math.min(99, Math.round(smoothSpeed));
+    if (sp !== speedDisplay) { speedDisplay = sp; spdEl.textContent = String(sp).padStart(2, '0') + ' KM/H'; }
+
+    updateScrollDriven(scrollY, tSec, null);
+
+    curVidTime += (targetVidTime - curVidTime) * 0.2;
+    if (!isSeeking && video.readyState >= 1 && Math.abs(curVidTime - video.currentTime) > 1 / 60) {
+      isSeeking = true;
+      video.currentTime = curVidTime;
+    }
+
+    if (!isRec) requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', () => {
+    layout();
+    updateScrollDriven(window.scrollY, (performance.now() - startTime) / 1000, null);
+  });
+
+  layout();
+  runHeroIntro();
+  initStatsObservers();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

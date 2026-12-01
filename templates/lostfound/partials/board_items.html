@@ -1,0 +1,33 @@
+{% for item in page_obj %}
+  <a class="item-card" href="{% url 'item_detail' item.id %}">
+    {% if item.image %}
+      <img class="item-img" src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+    {% else %}
+      <div class="item-img-placeholder">{{ item.category.name }}</div>
+    {% endif %}
+    <div class="item-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="badge {% if item.status == 'FOUND' %}badge-found{% elif item.status == 'LOST' %}badge-lost{% elif item.status == 'CLAIMED' %}badge-claimed{% elif item.status == 'HANDED_OVER' %}badge-handed{% else %}badge-disposed{% endif %}">
+          {{ item.get_status_display }}
+        </span>
+        <span class="mono muted">{{ item.timestamp|date:"M d, H:i" }}</span>
+      </div>
+      <div class="item-title">{{ item.title }}</div>
+      <p class="muted" style="font-size:13.5px;flex:1;">{{ item.public_description|truncatechars:100 }}</p>
+      <div class="mono" style="color:var(--cobalt);margin-top:6px;">{{ item.location.full_label }}</div>
+    </div>
+  </a>
+{% empty %}
+  <div class="card-box" style="grid-column:1 / -1;">
+    <p class="muted">No items match your current filters.</p>
+  </div>
+{% endfor %}
+
+{% if page_obj.has_next %}
+  <div style="grid-column:1 / -1;text-align:center;padding:16px 0;"
+       hx-get="{% url 'board' %}?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status_filter }}&category={{ category_filter }}&location={{ location_filter }}&date_from={{ date_from }}"
+       hx-trigger="revealed"
+       hx-swap="outerHTML">
+    <span class="mono muted">Loading more items...</span>
+  </div>
+{% endif %}

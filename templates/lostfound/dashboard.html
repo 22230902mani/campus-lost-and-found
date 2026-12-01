@@ -1,0 +1,111 @@
+{% extends "lostfound/base.html" %}
+{% block title %}Admin Analytics Dashboard — KV Campus{% endblock %}
+
+{% block extra_head %}
+<style>
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.kpi-num {
+  font-family: Anton, Impact, sans-serif;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--cobalt);
+}
+.dash-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 28px;
+}
+.row-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  .dash-cols { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="wrap">
+  <p class="over">CAMPUS &amp; SYSTEM ADMINISTRATION</p>
+  <h1 class="disp h-lg" style="margin-top:6px;">CUSTODY ANALYTICS &amp; QUEUES</h1>
+
+  <div class="kpi-grid">
+    <div class="card-box">
+      <div class="mono muted">Total Tracked Items</div>
+      <div class="kpi-num" style="margin-top:8px;">{{ total_items }}</div>
+    </div>
+    <div class="card-box">
+      <div class="mono muted">Return Rate</div>
+      <div class="kpi-num" style="margin-top:8px;">{{ return_rate }}%</div>
+    </div>
+    <div class="card-box">
+      <div class="mono muted">Median Time to Return</div>
+      <div class="kpi-num" style="margin-top:8px;">{{ median_return_hours }}h</div>
+    </div>
+    <div class="card-box">
+      <div class="mono muted">Challenge Failure Rate</div>
+      <div class="kpi-num" style="margin-top:8px;">{{ failure_rate }}%</div>
+    </div>
+  </div>
+
+  <div class="dash-cols">
+    <div class="card-box">
+      <p class="over">LOSS HOTSPOTS BY BUILDING</p>
+      {% for h in hotspots %}
+        <div class="row-item">
+          <span>{{ h.location__building }}</span>
+          <span class="mono" style="color:var(--cobalt);">{{ h.total }} items</span>
+        </div>
+      {% empty %}
+        <p class="muted" style="margin-top:12px;">No location data yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-box">
+      <p class="over">INVENTORY BY CUSTODY LOCATION</p>
+      {% for c in custody_inventory %}
+        <div class="row-item">
+          <span>{{ c.custody_location }}</span>
+          <span class="mono" style="color:var(--cobalt);">{{ c.total }} in custody</span>
+        </div>
+      {% empty %}
+        <p class="muted" style="margin-top:12px;">No items currently in custody.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-box">
+      <p class="over">AGEING &amp; DISPOSAL QUEUE</p>
+      {% for d in disposal_queue %}
+        <div class="row-item">
+          <span>{{ d.item.title }}</span>
+          <span class="mono muted">&gt; {{ d.retention_days }}d</span>
+        </div>
+      {% empty %}
+        <p class="muted" style="margin-top:12px;">No expired unclaimed items in disposal queue.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-box">
+      <p class="over">IMMUTABLE AUDIT LOG</p>
+      {% for a in recent_audits %}
+        <div class="row-item">
+          <span><strong>{{ a.action }}</strong> · {{ a.target_type }} #{{ a.target_id }}</span>
+          <span class="mono muted">{{ a.created_at|date:"M d H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="muted" style="margin-top:12px;">No audit entries yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

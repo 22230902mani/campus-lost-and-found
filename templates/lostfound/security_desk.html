@@ -1,0 +1,95 @@
+{% extends "lostfound/base.html" %}
+{% block title %}Security Custody Desk — KV Campus{% endblock %}
+
+{% block content %}
+<main class="wrap">
+  <p class="over">SECURITY PERSONNEL ONLY</p>
+  <h1 class="disp h-lg" style="margin-top:6px;">CUSTODY &amp; HANDOVER DESK</h1>
+
+  <section style="margin-top:32px;">
+    <h2 class="disp h-md">1. LOG PHYSICAL CUSTODY INTAKE</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:14px;">
+      {% for item in found_without_custody %}
+        <form method="post" class="card-box">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="intake">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <div style="font-weight:700;">{{ item.title }}</div>
+          <div class="mono muted" style="margin:6px 0 12px;">{{ item.location.full_label }}</div>
+          <div class="field">
+            <label>Custody Desk Location</label>
+            <input class="input" name="custody_location" value="Main Gate Security Desk" required>
+          </div>
+          <button type="submit" class="btn btn-ink">Log Intake</button>
+        </form>
+      {% empty %}
+        <div class="card-box"><p class="muted">All active found items are logged in custody.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="margin-top:42px;">
+    <h2 class="disp h-md">2. REVIEW CLAIMS &amp; ISSUE HANDOVER OTP</h2>
+    <div style="display:grid;gap:14px;margin-top:14px;">
+      {% for c in pending_claims %}
+        <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-claimed">{{ c.get_status_display }}</span>
+            <span class="mono" style="color:var(--cobalt);margin-left:8px;">Score: {{ c.verification_score|floatformat:0 }}%</span>
+            <div style="font-weight:700;font-size:17px;margin-top:6px;">{{ c.item.title }} — Claimant: {{ c.claimant.username }}</div>
+            {% if c.item.custody.otp_code %}
+              <div class="mono" style="color:var(--cobalt);margin-top:4px;">Issued OTP: {{ c.item.custody.otp_code }}</div>
+            {% endif %}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="approve_claim">
+              <input type="hidden" name="claim_id" value="{{ c.id }}">
+              <button type="submit" class="btn btn-fill">Approve &amp; Issue OTP</button>
+            </form>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reject_claim">
+              <input type="hidden" name="claim_id" value="{{ c.id }}">
+              <button type="submit" class="btn btn-out">Reject</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <div class="card-box"><p class="muted">No pending claims in queue.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section style="margin-top:42px;">
+    <h2 class="disp h-md">3. EXECUTE OTP-VERIFIED HANDOVER</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:14px;">
+      {% for cust in custody_records %}
+        <form method="post" enctype="multipart/form-data" class="card-box">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="complete_handover">
+          <input type="hidden" name="item_id" value="{{ cust.item.id }}">
+          <div style="font-weight:700;">{{ cust.item.title }}</div>
+          <div class="mono muted" style="margin:4px 0 12px;">Desk: {{ cust.custody_location }}</div>
+          <div class="field">
+            <label>6-Digit Claimant OTP *</label>
+            <input class="input" name="otp_code" maxlength="6" required placeholder="000000">
+          </div>
+          <div class="field">
+            <label>Claimant Signature Name *</label>
+            <input class="input" name="signature_name" required placeholder="Full legal name">
+          </div>
+          <div class="field">
+            <label>Handover Proof Photo (EXIF stripped)</label>
+            <input class="input" type="file" name="proof_photo" accept="image/*" capture="environment">
+          </div>
+          <button type="submit" class="btn btn-fill" style="width:100%;">Complete Handover</button>
+        </form>
+      {% empty %}
+        <div class="card-box"><p class="muted">No items awaiting handover.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

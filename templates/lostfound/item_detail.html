@@ -1,0 +1,89 @@
+{% extends "lostfound/base.html" %}
+{% block title %}{{ item.title }} — KV Campus{% endblock %}
+
+{% block content %}
+<main class="wrap">
+  <a href="{% url 'board' %}" class="mono" style="color:var(--cobalt);text-decoration:none;">← Back to Public Board</a>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px;">
+    <div class="card-box" style="padding:0;overflow:hidden;">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width:100%;display:block;max-height:480px;object-fit:cover;">
+      {% else %}
+        <div style="height:320px;background:var(--wash);display:flex;align-items:center;justify-content:center;" class="mono muted">
+          No Photo Provided
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <span class="badge {% if item.status == 'FOUND' %}badge-found{% elif item.status == 'LOST' %}badge-lost{% elif item.status == 'CLAIMED' %}badge-claimed{% elif item.status == 'HANDED_OVER' %}badge-handed{% else %}badge-disposed{% endif %}">
+        {{ item.get_status_display }}
+      </span>
+      <h1 class="disp h-lg" style="margin-top:12px;">{{ item.title }}</h1>
+      <p class="mono" style="color:var(--cobalt);margin-top:10px;">{{ item.location.full_label }}</p>
+      <p class="mono muted" style="margin-top:6px;">{{ item.category.name }} · {{ item.timestamp|date:"M d, Y H:i" }}</p>
+
+      <p style="margin-top:20px;font-size:16px;color:var(--muted);">
+        {{ item.public_description|default:"No public description provided." }}
+      </p>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--hairline);">
+        {% if item.status == 'FOUND' or item.status == 'CLAIMED' %}
+          {% if user_claim %}
+            <a href="{% url 'claim_verify' user_claim.id %}" class="btn btn-fill">View / Complete Verification Challenge</a>
+          {% elif user.is_authenticated %}
+            <form method="post" action="{% url 'claims' %}">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <div class="field">
+                <label for="claim_note">Optional Note to Security</label>
+                <input class="input" id="claim_note" name="claimant_note" placeholder="When and where you think you lost it...">
+              </div>
+              <button type="submit" class="btn btn-fill">Claim This Item</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-fill">Sign In to Claim Item</a>
+          {% endif %}
+        {% elif item.status == 'LOST' %}
+          <p class="mono muted">This is a Lost report. Claims are submitted on matching Found items in custody.</p>
+          {% if matches %}
+            <a href="{% url 'item_detail' matches.0.found_item.id %}" class="btn btn-fill" style="margin-top:14px;">
+              View &amp; Claim Matching Found Item →
+            </a>
+          {% endif %}
+        {% else %}
+          <p class="mono muted">This item is currently {{ item.get_status_display }}.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if matches %}
+  <section style="margin-top:48px;">
+    <p class="over">POSTGRESQL TRIGRAM &amp; FULL-TEXT MATCHES</p>
+    <h2 class="disp h-md" style="margin-top:6px;">SUGGESTED MATCHES</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px;">
+      {% for m in matches %}
+        {% with other=m.found_item %}
+          {% if other.id == item.id %}{% with other=m.lost_item %}{% endwith %}{% endif %}
+        {% endwith %}
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="mono" style="color:var(--cobalt);">{{ m.confidence_score|floatformat:2 }} CONFIDENCE</span>
+            <span class="mono muted">{{ m.status }}</span>
+          </div>
+          {% if m.lost_item_id == item.id %}
+            <div style="margin-top:8px;font-weight:700;"><a href="{% url 'item_detail' m.found_item.id %}">{{ m.found_item.title }}</a></div>
+            <div class="mono muted" style="margin-top:4px;">{{ m.found_item.location.full_label }}</div>
+          {% else %}
+            <div style="margin-top:8px;font-weight:700;"><a href="{% url 'item_detail' m.lost_item.id %}">{{ m.lost_item.title }}</a></div>
+            <div class="mono muted" style="margin-top:4px;">{{ m.lost_item.location.full_label }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

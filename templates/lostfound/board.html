@@ -1,0 +1,114 @@
+{% extends "lostfound/base.html" %}
+{% block title %}Public Item Board — KV Campus Lost &amp; Found{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--hairline);
+  background: var(--white);
+}
+.board-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+.item-card {
+  border: 1px solid var(--hairline);
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.item-card:hover {
+  border-color: var(--cobalt);
+  transform: translateY(-2px);
+}
+.item-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--wash);
+  object-fit: cover;
+  display: block;
+}
+.item-img-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--wash);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cobalt);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.item-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.item-title {
+  font-family: Anton, Impact, sans-serif;
+  font-size: 22px;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .filter-bar { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .filter-bar { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+    <div>
+      <p class="over">REDACTED PUBLIC BOARD</p>
+      <h1 class="disp h-lg" style="margin-top:6px;">CAMPUS ITEMS</h1>
+    </div>
+    <a href="{% url 'report' %}" class="btn btn-fill">+ Report Lost / Found</a>
+  </div>
+
+  <form class="filter-bar" method="get" action="{% url 'board' %}">
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search title or description...">
+    <select class="select" name="status">
+      <option value="">All Statuses</option>
+      <option value="FOUND" {% if status_filter == 'FOUND' %}selected{% endif %}>Found</option>
+      <option value="LOST" {% if status_filter == 'LOST' %}selected{% endif %}>Lost</option>
+      <option value="CLAIMED" {% if status_filter == 'CLAIMED' %}selected{% endif %}>Claimed</option>
+      <option value="HANDED_OVER" {% if status_filter == 'HANDED_OVER' %}selected{% endif %}>Handed Over</option>
+    </select>
+    <select class="select" name="category">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if category_filter == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="location">
+      <option value="">All Locations</option>
+      {% for loc in locations %}
+        <option value="{{ loc.id }}" {% if location_filter == loc.id|stringformat:'s' %}selected{% endif %}>{{ loc.building }}{% if loc.zone %} · {{ loc.zone }}{% endif %}</option>
+      {% endfor %}
+    </select>
+    <input class="input" type="date" name="date_from" value="{{ date_from }}" aria-label="From date">
+    <button class="btn btn-ink" type="submit">Filter</button>
+  </form>
+
+  <div class="board-grid" id="board-grid">
+    {% include "lostfound/partials/board_items.html" %}
+  </div>
+</main>
+{% endblock %}

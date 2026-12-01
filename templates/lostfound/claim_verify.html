@@ -1,0 +1,33 @@
+{% extends "lostfound/base.html" %}
+{% block title %}Verification Challenge — KV Campus{% endblock %}
+
+{% block content %}
+<main class="wrap" style="max-width:780px;">
+  <p class="over">OWNERSHIP CHALLENGE · CLAIM #{{ claim.id }}</p>
+  <h1 class="disp h-lg" style="margin-top:6px;">{{ claim.item.title }}</h1>
+  <p class="muted" style="margin-top:8px;">
+    Answer the verification questions derived from encrypted custody records.
+    {% if competing_count > 1 %}
+      <strong>({{ competing_count }} competing claims on this item — Security will review top scores.)</strong>
+    {% endif %}
+  </p>
+
+  <div class="card-box" style="margin-top:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <span class="badge badge-claimed">{{ claim.get_status_display }}</span>
+      <span class="mono" style="color:var(--cobalt);">Score: {{ challenge.auto_score|floatformat:0 }}% {% if challenge.passed %}(PASSED){% endif %}</span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for q in challenge.questions %}
+        <div class="field">
+          <label for="q_{{ q.key }}">{{ q.prompt }}</label>
+          <input class="input" id="q_{{ q.key }}" name="ans_{{ q.key }}" required placeholder="Enter your exact answer...">
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-fill">Submit Verification Answers</button>
+    </form>
+  </div>
+</main>
+{% endblock %}
