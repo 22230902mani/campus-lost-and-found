@@ -43,6 +43,7 @@ class PublicItemSerializer(serializers.ModelSerializer):
             'id',
             'title',
             'public_description',
+            'contact_phone',
             'status',
             'category',
             'category_name',

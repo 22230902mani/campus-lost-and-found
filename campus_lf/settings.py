@@ -1,8 +1,16 @@
 """Django settings for campus_lf (KV Campus Lost & Found P09)."""
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+env_file = BASE_DIR / '.env'
+if not env_file.exists():
+    env_file = BASE_DIR / '.env.local'
+load_dotenv(env_file)
 
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
@@ -55,16 +63,39 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'campus_lf.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('PGDATABASE', 'campus_lf'),
-        'USER': os.environ.get('PGUSER', 'postgres'),
-        'PASSWORD': os.environ.get('PGPASSWORD', ''),
-        'HOST': os.environ.get('PGHOST', '/tmp'),
-        'PORT': os.environ.get('PGPORT', '5432'),
+DATABASE_URL = os.environ.get('DATABASE_URL_UNPOOLED') or os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    parsed_database_url = urlparse(DATABASE_URL)
+    database_options = {
+        key: values[-1]
+        for key, values in parse_qs(parsed_database_url.query).items()
     }
-}
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_database_url.path.lstrip('/')),
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname or '',
+            'PORT': parsed_database_url.port or '5432',
+            'OPTIONS': database_options,
+        }
+    }
+else:
+    database_options = {}
+    if os.environ.get('PGSSLMODE'):
+        database_options['sslmode'] = os.environ['PGSSLMODE']
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('PGDATABASE', 'campus_lf'),
+            'USER': os.environ.get('PGUSER', 'postgres'),
+            'PASSWORD': os.environ.get('PGPASSWORD', ''),
+            'HOST': os.environ.get('PGHOST', '/tmp'),
+            'PORT': os.environ.get('PGPORT', '5432'),
+            'OPTIONS': database_options,
+        }
+    }
 
 CACHES = {
     'default': {
@@ -82,7 +113,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
 USE_TZ = True
 

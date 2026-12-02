@@ -94,11 +94,13 @@ class Item(models.Model):
         LOST = 'LOST', 'Lost'
         FOUND = 'FOUND', 'Found'
         CLAIMED = 'CLAIMED', 'Claimed'
+        RECOVERED = 'RECOVERED', 'Recovered'
         HANDED_OVER = 'HANDED_OVER', 'Handed Over'
         DISPOSED = 'DISPOSED', 'Disposed'
 
     title = models.CharField(max_length=140)
     public_description = models.TextField(blank=True)
+    contact_phone = models.CharField(max_length=24, blank=True, default='')
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.FOUND, db_index=True)
     category = models.ForeignKey(ItemCategory, on_delete=models.PROTECT, related_name='items')
     location = models.ForeignKey(Location, on_delete=models.PROTECT, related_name='items')

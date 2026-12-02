@@ -1,89 +1,246 @@
 {% extends "lostfound/base.html" %}
-{% block title %}{{ item.title }} — KV Campus{% endblock %}
+{% block title %}{{ item.title }} — M Campus{% endblock %}
+
+{% block extra_head %}
+<style>
+.item-detail-page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) clamp(18px, 4vw, 56px) 88px;
+  color: var(--ink);
+  font-family: 'Fraunces', Georgia, serif;
+}
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.detail-back:hover { color: var(--cobalt); }
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: start;
+  gap: clamp(20px, 3vw, 38px);
+  margin-top: 24px;
+}
+.detail-media {
+  position: sticky;
+  top: 100px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(198,244,50,.09), rgba(255,255,255,.025));
+  box-shadow: 0 20px 50px rgba(0,0,0,.24);
+}
+.detail-image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.detail-placeholder {
+  display: grid;
+  min-height: 390px;
+  place-items: center;
+  padding: 28px;
+  color: var(--muted);
+  font-size: 20px;
+  text-align: center;
+}
+.detail-content {
+  padding: clamp(23px, 3vw, 38px);
+  border: 1px solid var(--hairline);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(24,25,22,.96), rgba(15,16,14,.96));
+  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+}
+.detail-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid rgba(198,244,50,.28);
+  border-radius: 999px;
+  background: rgba(198,244,50,.09);
+  color: #d7ff5f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.detail-status-lost { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: var(--ink); }
+.detail-status-resolved { border-color: rgba(198,244,50,.34); background: rgba(198,244,50,.12); color: #d7ff5f; }
+.detail-title {
+  margin-top: 18px;
+  color: var(--ink);
+  font: 600 clamp(38px, 5vw, 64px)/.98 'Fraunces', Georgia, serif;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.detail-location { margin-top: 18px; color: var(--cobalt); font-size: 17px; }
+.detail-meta { margin-top: 7px; color: var(--muted-2); font-size: 14px; }
+.detail-description {
+  margin-top: 30px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.detail-contact {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid rgba(198,244,50,.18);
+  border-radius: 17px;
+  background: rgba(198,244,50,.055);
+}
+.detail-contact-label { color: var(--muted); font-size: 14px; }
+.detail-contact a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #d7ff5f;
+  font-size: 21px;
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.detail-contact a:hover { color: #efffb3; }
+.detail-note { margin-top: 9px; color: var(--muted-2); font-size: 13px; line-height: 1.5; }
+.detail-owner-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 27px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+.detail-owner-copy { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.detail-owner-copy strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 18px; }
+.detail-received-button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #c6f432, #e5ff83);
+  color: #0b0b0c;
+  font: 600 15px 'Fraunces', Georgia, serif;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.detail-received-button:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(198,244,50,.2); }
+html[data-theme="light"] .detail-media {
+  border-color: rgba(23,54,66,.12);
+  background: linear-gradient(145deg, #fff, #f1f7f2);
+  box-shadow: 0 20px 50px rgba(23,54,66,.1);
+}
+html[data-theme="light"] .detail-content {
+  border-color: rgba(23,54,66,.12);
+  background: linear-gradient(145deg, #fff, #f7faf6);
+  box-shadow: 0 20px 50px rgba(23,54,66,.1);
+}
+html[data-theme="light"] .detail-title,
+html[data-theme="light"] .detail-owner-copy strong { color: #173642; }
+html[data-theme="light"] .detail-description { color: #344f58; }
+html[data-theme="light"] .detail-location,
+html[data-theme="light"] .detail-contact a { color: #28684f; }
+html[data-theme="light"] .detail-meta,
+html[data-theme="light"] .detail-note { color: #526c74; }
+html[data-theme="light"] .detail-status {
+  border-color: #b6e8d5;
+  background: #e9f6f0;
+  color: #245b49;
+}
+html[data-theme="light"] .detail-status-lost {
+  border-color: rgba(23,54,66,.16);
+  background: rgba(23,54,66,.07);
+  color: #173642;
+}
+html[data-theme="light"] .detail-status-resolved {
+  border-color: #a7d8bd;
+  background: #e4f4e9;
+  color: #245b49;
+}
+html[data-theme="light"] .detail-contact {
+  border-color: #b6e8d5;
+  background: #edf8f1;
+}
+html[data-theme="light"] .detail-contact-label,
+html[data-theme="light"] .detail-owner-copy { color: #47616b; }
+html[data-theme="light"] .detail-owner-action { border-top-color: #d9e3dc; }
+html[data-theme="light"] .detail-placeholder { color: #526c74; }
+@media (max-width: 800px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-media { position: static; }
+  .detail-placeholder { min-height: 280px; }
+}
+@media (max-width: 520px) {
+  .item-detail-page { padding: 25px 14px 58px; }
+  .detail-content { padding: 22px 18px; }
+  .detail-owner-action { align-items: stretch; flex-direction: column; }
+  .detail-received-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-back, .detail-received-button { transition: none; }
+}
+</style>
+{% endblock %}
 
 {% block content %}
-<main class="wrap">
-  <a href="{% url 'board' %}" class="mono" style="color:var(--cobalt);text-decoration:none;">← Back to Public Board</a>
+<main class="item-detail-page">
+  <a href="{% url 'board' %}" class="detail-back"><span aria-hidden="true">←</span> Back to the board</a>
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:20px;">
-    <div class="card-box" style="padding:0;overflow:hidden;">
+  <div class="detail-grid">
+    <div class="detail-media">
       {% if item.image %}
-        <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width:100%;display:block;max-height:480px;object-fit:cover;">
+        <img class="detail-image" src="{{ item.image.url }}" alt="{{ item.title }}">
       {% else %}
-        <div style="height:320px;background:var(--wash);display:flex;align-items:center;justify-content:center;" class="mono muted">
-          No Photo Provided
-        </div>
+        <div class="detail-placeholder">No photo was added for this item.</div>
       {% endif %}
     </div>
 
-    <div>
-      <span class="badge {% if item.status == 'FOUND' %}badge-found{% elif item.status == 'LOST' %}badge-lost{% elif item.status == 'CLAIMED' %}badge-claimed{% elif item.status == 'HANDED_OVER' %}badge-handed{% else %}badge-disposed{% endif %}">
-        {{ item.get_status_display }}
-      </span>
-      <h1 class="disp h-lg" style="margin-top:12px;">{{ item.title }}</h1>
-      <p class="mono" style="color:var(--cobalt);margin-top:10px;">{{ item.location.full_label }}</p>
-      <p class="mono muted" style="margin-top:6px;">{{ item.category.name }} · {{ item.timestamp|date:"M d, Y H:i" }}</p>
+    <section class="detail-content" aria-labelledby="item-title">
+      <span class="detail-status {% if item.status == 'LOST' %}detail-status-lost{% elif item.status == 'RECOVERED' or item.status == 'HANDED_OVER' %}detail-status-resolved{% endif %}">{{ item.get_status_display }}</span>
+      <h1 class="detail-title" id="item-title">{{ item.title }}</h1>
+      <p class="detail-location">{{ item.location.full_label }}</p>
+      <p class="detail-meta">{{ item.category.name }} <span aria-hidden="true">·</span> {{ item.timestamp|date:"M d, Y · H:i" }}</p>
 
-      <p style="margin-top:20px;font-size:16px;color:var(--muted);">
-        {{ item.public_description|default:"No public description provided." }}
-      </p>
+      <p class="detail-description">{{ item.public_description|default:"No description was provided." }}</p>
 
-      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--hairline);">
-        {% if item.status == 'FOUND' or item.status == 'CLAIMED' %}
-          {% if user_claim %}
-            <a href="{% url 'claim_verify' user_claim.id %}" class="btn btn-fill">View / Complete Verification Challenge</a>
-          {% elif user.is_authenticated %}
-            <form method="post" action="{% url 'claims' %}">
-              {% csrf_token %}
-              <input type="hidden" name="item_id" value="{{ item.id }}">
-              <div class="field">
-                <label for="claim_note">Optional Note to Security</label>
-                <input class="input" id="claim_note" name="claimant_note" placeholder="When and where you think you lost it...">
-              </div>
-              <button type="submit" class="btn btn-fill">Claim This Item</button>
-            </form>
+      {% if item.contact_phone and item.status != 'HANDED_OVER' and item.status != 'RECOVERED' and item.status != 'DISPOSED' %}
+      <div class="detail-contact">
+        <p class="detail-contact-label">Contact the person who reported this item</p>
+        <a href="tel:{{ item.contact_phone|cut:' ' }}">{{ item.contact_phone }}</a>
+        <p class="detail-note">
+          {% if item.status == 'LOST' %}
+          If you found it, contact the owner and ask them to identify a unique detail before arranging a safe return.
           {% else %}
-            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-fill">Sign In to Claim Item</a>
+          If you believe this is yours, describe a unique detail not shown here before arranging collection.
           {% endif %}
-        {% elif item.status == 'LOST' %}
-          <p class="mono muted">This is a Lost report. Claims are submitted on matching Found items in custody.</p>
-          {% if matches %}
-            <a href="{% url 'item_detail' matches.0.found_item.id %}" class="btn btn-fill" style="margin-top:14px;">
-              View &amp; Claim Matching Found Item →
-            </a>
-          {% endif %}
-        {% else %}
-          <p class="mono muted">This item is currently {{ item.get_status_display }}.</p>
-        {% endif %}
+        </p>
       </div>
-    </div>
-  </div>
+      {% endif %}
 
-  {% if matches %}
-  <section style="margin-top:48px;">
-    <p class="over">POSTGRESQL TRIGRAM &amp; FULL-TEXT MATCHES</p>
-    <h2 class="disp h-md" style="margin-top:6px;">SUGGESTED MATCHES</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px;">
-      {% for m in matches %}
-        {% with other=m.found_item %}
-          {% if other.id == item.id %}{% with other=m.lost_item %}{% endwith %}{% endif %}
-        {% endwith %}
-        <div class="card-box">
-          <div style="display:flex;justify-content:space-between;">
-            <span class="mono" style="color:var(--cobalt);">{{ m.confidence_score|floatformat:2 }} CONFIDENCE</span>
-            <span class="mono muted">{{ m.status }}</span>
-          </div>
-          {% if m.lost_item_id == item.id %}
-            <div style="margin-top:8px;font-weight:700;"><a href="{% url 'item_detail' m.found_item.id %}">{{ m.found_item.title }}</a></div>
-            <div class="mono muted" style="margin-top:4px;">{{ m.found_item.location.full_label }}</div>
-          {% else %}
-            <div style="margin-top:8px;font-weight:700;"><a href="{% url 'item_detail' m.lost_item.id %}">{{ m.lost_item.title }}</a></div>
-            <div class="mono muted" style="margin-top:4px;">{{ m.lost_item.location.full_label }}</div>
-          {% endif %}
+      {% if item.status == 'LOST' and user.is_authenticated and user.id == item.reported_by_id %}
+      <div class="detail-owner-action">
+        <p class="detail-owner-copy"><strong>Got your item back?</strong>Only you can close your lost-item report.</p>
+        <form method="post" action="{% url 'resolve_item' item.id %}">
+          {% csrf_token %}
+          <button type="submit" class="detail-received-button">I found my item</button>
+        </form>
+      </div>
+      {% elif item.status == 'FOUND' or item.status == 'CLAIMED' %}
+        {% if user.is_authenticated and user.id == item.reported_by_id %}
+        <div class="detail-owner-action">
+          <p class="detail-owner-copy"><strong>Returned to its owner?</strong>Only you can close this found-item report.</p>
+          <form method="post" action="{% url 'resolve_item' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="detail-received-button">I handed over the item</button>
+          </form>
         </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+        {% endif %}
+      {% elif item.status == 'RECOVERED' or item.status == 'HANDED_OVER' %}
+        {% if user.is_authenticated and user.id == item.reported_by_id %}
+        <p class="detail-note">This report is resolved and is no longer active.</p>
+        {% endif %}
+      {% endif %}
+    </section>
+  </div>
 </main>
 {% endblock %}

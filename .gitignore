@@ -28,3 +28,5 @@ env/
 
 # Tooling metadata
 .freebuff/
+.neon
+node_modules/

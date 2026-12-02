@@ -1,7 +1,8 @@
-"""HTML views (Django Templates + HTMX + Alpine.js) for KV Campus Lost & Found (P09)."""
+"""HTML views (Django Templates + HTMX + Alpine.js) for M Campus Lost & Found (P09)."""
 import hashlib
 import json
 import statistics
+from uuid import uuid4
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -9,9 +10,12 @@ from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_datetime
 from django.utils import timezone
+from django.utils.text import slugify
+from django.views.decorators.http import require_POST
 
 from .api_views import _filter_items_qs, _invalidate_board_cache
 from .images import strip_exif_and_resize
@@ -24,7 +28,6 @@ from .models import (
     Item,
     ItemCategory,
     Location,
-    MatchSuggestion,
     PrivateDetail,
     User,
     VerificationChallenge,
@@ -33,9 +36,11 @@ from .permissions import admin_dashboard_required, security_required
 
 
 def home_view(request):
-    """KV-styled landing page with 3D globe hero, horizon glow, live campus stats, and quick actions."""
+    """M-branded landing page with a globe hero, live campus stats, and quick actions."""
     total_items = Item.objects.count()
-    returned_items = Item.objects.filter(status=Item.Status.HANDED_OVER).count()
+    returned_items = Item.objects.filter(
+        status__in=[Item.Status.RECOVERED, Item.Status.HANDED_OVER]
+    ).count()
     return_rate = round((returned_items / total_items) * 100, 1) if total_items else 98.2
     active_claims = Claim.objects.filter(status__in=[Claim.Status.CHALLENGE_SENT, Claim.Status.VERIFIED]).count()
     locations_count = Location.objects.count()
@@ -89,23 +94,61 @@ def report_view(request):
     if request.method == 'POST':
         title = (request.POST.get('title') or '').strip()
         item_status = (request.POST.get('status') or Item.Status.FOUND).upper()
-        cat_id = request.POST.get('category')
-        loc_id = request.POST.get('location')
+        category_name = (request.POST.get('category') or '').strip()
+        location_label = (request.POST.get('location') or '').strip()
         public_desc = (request.POST.get('public_description') or '').strip()
+        contact_phone = (request.POST.get('contact_phone') or '').strip()
+        phone_digits = ''.join(char for char in contact_phone if char.isdigit())
+        reported_at_value = (request.POST.get('timestamp') or '').strip()
+        reported_at = parse_datetime(reported_at_value) if reported_at_value else None
+        if reported_at and timezone.is_naive(reported_at):
+            reported_at = timezone.make_aware(reported_at, timezone.get_current_timezone())
 
-        if not title or not cat_id or not loc_id:
-            messages.error(request, 'Please provide an item title, category, and campus location.')
+        if not title or not category_name or not location_label or not contact_phone or not reported_at_value:
+            messages.error(request, 'Please provide the item details, date and time, campus location, and contact phone number.')
+        elif len(contact_phone) > 24 or len(phone_digits) < 7 or any(
+            not (char.isdigit() or char in '+().- ') for char in contact_phone
+        ):
+            messages.error(request, 'Enter a valid phone number with at least 7 digits.')
+        elif reported_at is None:
+            messages.error(request, 'Enter a valid date and time for when the item was lost or found.')
+        elif reported_at > timezone.now():
+            messages.error(request, 'The lost or found date and time cannot be in the future.')
+        elif len(category_name) > 80 or len(location_label) > 100:
+            messages.error(request, 'Category must be 80 characters or fewer and location must be 100 characters or fewer.')
         else:
-            category = get_object_or_404(ItemCategory, pk=cat_id)
-            location = get_object_or_404(Location, pk=loc_id)
             with transaction.atomic():
+                category = ItemCategory.objects.filter(name__iexact=category_name).first()
+                if category is None:
+                    category_slug = slugify(category_name)[:70] or 'custom-category'
+                    category = ItemCategory.objects.create(
+                        name=category_name,
+                        slug=f'{category_slug}-{uuid4().hex[:12]}',
+                    )
+
+                location = next(
+                    (loc for loc in locations if loc.full_label.casefold() == location_label.casefold()),
+                    None,
+                )
+                if location is None and location_label.isdecimal():
+                    location = Location.objects.filter(code=f'LPU-{int(location_label):02d}').first()
+                if location is None:
+                    location = Location.objects.filter(building__iexact=location_label).first()
+                if location is None:
+                    location = Location.objects.create(
+                        building=location_label,
+                        code=f'USER-{uuid4().hex}',
+                    )
+
                 item = Item(
                     title=title,
                     public_description=public_desc,
+                    contact_phone=contact_phone,
                     status=item_status if item_status in (Item.Status.LOST, Item.Status.FOUND) else Item.Status.FOUND,
                     category=category,
                     location=location,
                     reported_by=request.user,
+                    timestamp=reported_at,
                 )
                 if request.FILES.get('image'):
                     item.image = strip_exif_and_resize(request.FILES['image'], prefix='item')
@@ -141,6 +184,7 @@ def report_view(request):
             'floor': l.floor,
             'zone': l.zone,
             'label': l.full_label,
+            'pin': l.code[4:] if l.code.startswith('LPU-') else l.code[:3],
             'x': l.map_x,
             'y': l.map_y,
         }
@@ -151,24 +195,58 @@ def report_view(request):
         'locations': locations,
         'buildings': buildings,
         'locations_json': loc_json,
+        'reported_at_value': request.POST.get('timestamp') or timezone.localtime(timezone.now()).strftime('%Y-%m-%dT%H:%M'),
     })
 
 
 def item_detail_view(request, item_id):
     item = get_object_or_404(Item.objects.select_related('category', 'location', 'reported_by'), pk=item_id)
-    matches = MatchSuggestion.objects.filter(
-        Q(lost_item=item) | Q(found_item=item)
-    ).select_related('lost_item', 'found_item', 'lost_item__location', 'found_item__location')[:6]
-
-    user_claim = None
-    if request.user.is_authenticated:
-        user_claim = Claim.objects.filter(item=item, claimant=request.user).first()
-
     return render(request, 'lostfound/item_detail.html', {
         'item': item,
-        'matches': matches,
-        'user_claim': user_claim,
     })
+
+
+@login_required
+@require_POST
+def resolve_item_view(request, item_id):
+    with transaction.atomic():
+        item = get_object_or_404(Item.objects.select_for_update(), pk=item_id)
+        if item.reported_by_id != request.user.id:
+            messages.error(request, 'Only the person who submitted this report can update its status.')
+        elif item.status == Item.Status.LOST:
+            item.status = Item.Status.RECOVERED
+            item.save(update_fields=['status', 'updated_at'])
+            AuditEntry.objects.create(
+                actor=request.user,
+                action='ITEM_RECOVERED',
+                target_type='Item',
+                target_id=str(item.pk),
+            )
+            _invalidate_board_cache()
+            messages.success(request, f'"{item.title}" marked as recovered.')
+        elif item.status in (Item.Status.FOUND, Item.Status.CLAIMED):
+            item.status = Item.Status.HANDED_OVER
+            item.save(update_fields=['status', 'updated_at'])
+            Claim.objects.filter(
+                item=item,
+                status__in=[
+                    Claim.Status.PENDING,
+                    Claim.Status.CHALLENGE_SENT,
+                    Claim.Status.VERIFIED,
+                    Claim.Status.APPROVED,
+                ],
+            ).update(status=Claim.Status.COMPLETED, updated_at=timezone.now())
+            AuditEntry.objects.create(
+                actor=request.user,
+                action='ITEM_RETURNED',
+                target_type='Item',
+                target_id=str(item.pk),
+            )
+            _invalidate_board_cache()
+            messages.success(request, f'"{item.title}" marked as handed over.')
+        else:
+            messages.error(request, 'This report is already closed and cannot be updated.')
+    return redirect('item_detail', item_id=item.pk)
 
 
 @login_required
@@ -360,11 +438,44 @@ def handovers_view(request):
 
 
 @login_required
+def overview_dashboard_view(request):
+    """Signed-in overview with campus totals and all reports submitted by the member."""
+    my_items = Item.objects.filter(reported_by=request.user).select_related(
+        'category', 'location'
+    ).order_by('-created_at', '-id')
+    active_claims = Claim.objects.filter(
+        claimant=request.user,
+        status__in=[
+            Claim.Status.PENDING,
+            Claim.Status.CHALLENGE_SENT,
+            Claim.Status.VERIFIED,
+            Claim.Status.APPROVED,
+        ],
+    ).count()
+
+    return render(request, 'lostfound/overview.html', {
+        'total_items': Item.objects.count(),
+        'lost_items': Item.objects.filter(status=Item.Status.LOST).count(),
+        'found_items': Item.objects.filter(
+            status__in=[Item.Status.FOUND, Item.Status.CLAIMED]
+        ).count(),
+        'returned_items': Item.objects.filter(
+            status__in=[Item.Status.RECOVERED, Item.Status.HANDED_OVER]
+        ).count(),
+        'my_reports': my_items.count(),
+        'my_items': my_items,
+        'active_claims': active_claims,
+    })
+
+
+@login_required
 @admin_dashboard_required
 def admin_dashboard_view(request):
     """Campus & System Admin analytics & oversight dashboard."""
     total_items = Item.objects.count()
-    handed_over = Item.objects.filter(status=Item.Status.HANDED_OVER).count()
+    handed_over = Item.objects.filter(
+        status__in=[Item.Status.RECOVERED, Item.Status.HANDED_OVER]
+    ).count()
     return_rate = round((handed_over / total_items) * 100, 1) if total_items else 0.0
 
     # Median time-to-return (hours)
@@ -451,7 +562,7 @@ def login_view(request):
                 )
                 login(request, user)
                 messages.success(request, f'Welcome, {user.username}. Your campus account is ready.')
-                return redirect(request.GET.get('next') or 'board')
+                return redirect(request.GET.get('next') or 'user_dashboard')
         else:
             raw_username = (request.POST.get('username') or '').strip()
             password = request.POST.get('password') or ''
@@ -460,7 +571,7 @@ def login_view(request):
             user = authenticate(request, username=username, password=password)
             if user is not None:
                 login(request, user)
-                return redirect(request.GET.get('next') or 'board')
+                return redirect(request.GET.get('next') or 'user_dashboard')
             messages.error(request, 'Invalid username or password (note: password is lowercase demo1234).')
     demo_users = User.objects.filter(
         username__in=['student1', 'security1', 'admin1']

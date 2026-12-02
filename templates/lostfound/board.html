@@ -1,5 +1,5 @@
 {% extends "lostfound/base.html" %}
-{% block title %}Public Item Board — KV Campus Lost &amp; Found{% endblock %}
+{% block title %}Public Item Board — M Campus Lost &amp; Found{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -11,6 +11,17 @@
   padding: 18px;
   border: 1px solid var(--hairline);
   background: var(--white);
+}
+.board-page,
+.board-page .disp,
+.board-page .over,
+.board-page .btn,
+.board-page .input,
+.board-page .select,
+.board-page .badge,
+.board-page .mono,
+.board-page .item-title {
+  font-family: 'Fraunces', Georgia, serif;
 }
 .board-grid {
   margin-top: 28px;
@@ -30,6 +41,16 @@
   border-color: var(--cobalt);
   transform: translateY(-2px);
 }
+.item-image-link { display: block; text-decoration: none; }
+.item-detail-link { color: inherit; text-decoration: none; }
+.item-detail-link:hover { color: var(--cobalt); }
+.item-contact {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.item-contact a { color: var(--cobalt); text-underline-offset: 3px; }
+.item-contact a:hover { color: var(--cobalt-hover); }
 .item-img {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -45,7 +66,7 @@
   align-items: center;
   justify-content: center;
   color: var(--cobalt);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Fraunces', Georgia, serif;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -58,7 +79,7 @@
   flex: 1;
 }
 .item-title {
-  font-family: Anton, Impact, sans-serif;
+  font-family: 'Roboto Slab', Georgia, serif;
   font-size: 22px;
   line-height: 1.08;
   text-transform: uppercase;
@@ -73,7 +94,7 @@
 {% endblock %}
 
 {% block content %}
-<main class="wrap">
+<main class="wrap board-page">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
     <div>
       <p class="over">REDACTED PUBLIC BOARD</p>
@@ -89,7 +110,8 @@
       <option value="FOUND" {% if status_filter == 'FOUND' %}selected{% endif %}>Found</option>
       <option value="LOST" {% if status_filter == 'LOST' %}selected{% endif %}>Lost</option>
       <option value="CLAIMED" {% if status_filter == 'CLAIMED' %}selected{% endif %}>Claimed</option>
-      <option value="HANDED_OVER" {% if status_filter == 'HANDED_OVER' %}selected{% endif %}>Handed Over</option>
+      <option value="RECOVERED" {% if status_filter == 'RECOVERED' %}selected{% endif %}>Recovered · Resolved</option>
+      <option value="HANDED_OVER" {% if status_filter == 'HANDED_OVER' %}selected{% endif %}>Handed Over · Resolved</option>
     </select>
     <select class="select" name="category">
       <option value="">All Categories</option>

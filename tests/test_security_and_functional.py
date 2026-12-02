@@ -1,5 +1,5 @@
 """Automated security & functional acceptance test suite for Campus Lost & Found (P09)."""
-from datetime import timedelta
+from datetime import timedelta, timezone as datetime_timezone
 from io import BytesIO
 
 import pytest
@@ -358,3 +358,257 @@ def test_competing_claims_and_ageing_disposal(seed_base):
     assert DisposalRecord.objects.filter(item=old_item).exists()
     old_item.refresh_from_db()
     assert old_item.disposal_flagged_at is not None
+
+
+@pytest.mark.django_db
+def test_login_redirects_to_member_overview(seed_base):
+    client = APIClient()
+
+    response = client.post('/login/', {'username': 'stu1', 'password': 'pw'})
+
+    assert response.status_code == 302
+    assert response.url == '/overview/'
+
+
+@pytest.mark.django_db
+def test_member_overview_shows_project_summary_and_report_action(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.get('/overview/')
+
+    assert response.status_code == 200
+    assert b'Your campus' in response.content
+    assert b'Report a lost or found item' in response.content
+
+
+@pytest.mark.django_db
+def test_report_form_renders_location_picker_for_authenticated_user(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.get('/report/')
+
+    assert response.status_code == 200
+    assert b'What happened?' in response.content
+    assert b'Interactive LPU campus map location picker' in response.content
+    assert b'lostfound/lpu-campus-map.jpg' in response.content
+    assert b'Map location 55' in response.content
+    assert b'locationMatch()' in response.content
+    assert b'selectNumberedLocation()' in response.content
+    assert b'id="id_category" name="category" type="text"' in response.content
+    assert b'id="id_location" name="location" type="text"' in response.content
+    assert b'id="id_timestamp" name="timestamp" type="datetime-local"' in response.content
+    assert b'class="datetime-popover"' in response.content
+    assert b'class="time-value"' in response.content
+    assert b'class="time-value time-hour-select"' in response.content
+    assert b'data-theme-toggle' in response.content
+    assert b'.theme-toggle {' in response.content
+    assert b'localStorage.setItem' in response.content
+    assert b'<header class="site-header">' in response.content
+    assert b'<span class="brand-monogram" aria-hidden="true">M</span>' in response.content
+    assert b'class="primary-nav" aria-label="Primary navigation"' in response.content
+    assert b'<details class="profile-menu" data-profile-menu>' in response.content
+    assert b'class="profile-signout" href="/logout/">Sign out</a>' in response.content
+    assert b'name="contact_phone" type="tel"' in response.content
+
+
+@pytest.mark.django_db
+def test_report_form_accepts_typed_category_and_location(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.post('/report/', {
+        'title': 'Found umbrella',
+        'status': 'FOUND',
+        'timestamp': '2026-12-01T10:30',
+        'category': 'Umbrella',
+        'location': 'Outside the library',
+        'contact_phone': '+91 98765 43210',
+    })
+
+    assert response.status_code == 302
+    item = Item.objects.get(title='Found umbrella')
+    assert item.category.name == 'Umbrella'
+    assert item.location.building == 'Outside the library'
+    assert item.contact_phone == '+91 98765 43210'
+    assert timezone.localtime(item.timestamp).strftime('%Y-%m-%dT%H:%M') == '2026-12-01T10:30'
+
+
+@pytest.mark.django_db
+def test_report_accepts_browser_local_time_in_india(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+    india_timezone = datetime_timezone(timedelta(hours=5, minutes=30))
+    local_now = timezone.localtime(timezone.now(), india_timezone)
+
+    response = client.post('/report/', {
+        'title': 'Found campus card',
+        'status': 'FOUND',
+        'timestamp': local_now.strftime('%Y-%m-%dT%H:%M'),
+        'category': 'Cards',
+        'location': 'Outside the library',
+        'contact_phone': '+91 98765 43210',
+    })
+
+    assert response.status_code == 302
+    item = Item.objects.get(title='Found campus card')
+    assert timezone.localtime(item.timestamp, india_timezone).strftime('%Y-%m-%dT%H:%M') == local_now.strftime('%Y-%m-%dT%H:%M')
+
+
+@pytest.mark.django_db
+def test_report_form_resolves_a_typed_map_number(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.post('/report/', {
+        'title': 'Found notebook',
+        'status': 'FOUND',
+        'timestamp': '2026-12-01T11:00',
+        'category': 'Books',
+        'location': '25',
+        'contact_phone': '9876543210',
+    })
+
+    assert response.status_code == 302
+    item = Item.objects.get(title='Found notebook')
+    assert item.location.code == 'LPU-25'
+
+
+@pytest.mark.django_db
+def test_report_owners_can_resolve_their_items_but_other_users_cannot(seed_base):
+    lost_item = Item.objects.create(
+        title='Lost blue notebook',
+        status=Item.Status.LOST,
+        contact_phone='+91 98765 43210',
+        category=seed_base['cat'],
+        location=seed_base['loc'],
+        reported_by=seed_base['student1'],
+    )
+    found_item = Item.objects.create(
+        title='Found black umbrella',
+        status=Item.Status.FOUND,
+        contact_phone='+91 98765 43210',
+        category=seed_base['cat'],
+        location=seed_base['loc'],
+        reported_by=seed_base['student1'],
+    )
+    client = APIClient()
+    board = client.get('/board/')
+    assert b'Contact:' in board.content
+    assert b'href="tel:+919876543210"' in board.content
+
+    client.force_login(seed_base['student2'])
+    other_lost_detail = client.get(f'/items/{lost_item.pk}/')
+    other_found_detail = client.get(f'/items/{found_item.pk}/')
+    assert b'I found my item' not in other_lost_detail.content
+    assert b'I handed over the item' not in other_found_detail.content
+    assert b'Claim This Item' not in other_found_detail.content
+    client.post(f'/items/{lost_item.pk}/resolve/')
+    client.post(f'/items/{found_item.pk}/resolve/')
+    lost_item.refresh_from_db()
+    found_item.refresh_from_db()
+    assert lost_item.status == Item.Status.LOST
+    assert found_item.status == Item.Status.FOUND
+
+    client.force_login(seed_base['student1'])
+    owner_lost_detail = client.get(f'/items/{lost_item.pk}/')
+    owner_found_detail = client.get(f'/items/{found_item.pk}/')
+    assert b'I found my item' in owner_lost_detail.content
+    assert b'I handed over the item' in owner_found_detail.content
+
+    response = client.post(f'/items/{lost_item.pk}/resolve/')
+    assert response.status_code == 302
+    client.post(f'/items/{found_item.pk}/resolve/')
+    lost_item.refresh_from_db()
+    found_item.refresh_from_db()
+    assert lost_item.status == Item.Status.RECOVERED
+    assert found_item.status == Item.Status.HANDED_OVER
+
+    board = client.get('/board/')
+    assert b'Recovered' in board.content
+    assert b'Handed Over' in board.content
+    completed_detail = client.get(f'/items/{lost_item.pk}/')
+    assert b'I found my item' not in completed_detail.content
+
+
+@pytest.mark.django_db
+def test_member_dashboard_lists_all_and_only_the_current_users_reports(seed_base):
+    own_items = [
+        Item.objects.create(
+            title=title,
+            status=status,
+            category=seed_base['cat'],
+            location=seed_base['loc'],
+            reported_by=seed_base['student1'],
+        )
+        for title, status in (
+            ('My lost keys', Item.Status.LOST),
+            ('My found bottle', Item.Status.FOUND),
+            ('My recovered wallet', Item.Status.RECOVERED),
+        )
+    ]
+    other_item = Item.objects.create(
+        title='Someone else item',
+        status=Item.Status.LOST,
+        category=seed_base['cat'],
+        location=seed_base['loc'],
+        reported_by=seed_base['student2'],
+    )
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.get('/overview/')
+
+    assert response.status_code == 200
+    assert b'Your reports' in response.content
+    for item in own_items:
+        assert item.title.encode() in response.content
+    assert other_item.title.encode() not in response.content
+
+
+@pytest.mark.django_db
+def test_report_requires_a_valid_contact_phone(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.post('/report/', {
+        'title': 'Lost water bottle',
+        'status': 'LOST',
+        'timestamp': '2026-12-01T10:30',
+        'category': 'Bottle',
+        'location': 'Main Library',
+        'contact_phone': 'call me',
+    })
+
+    assert response.status_code == 200
+    assert Item.objects.filter(title='Lost water bottle').count() == 0
+
+
+@pytest.mark.django_db
+def test_report_requires_an_item_date_and_time(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['student1'])
+
+    response = client.post('/report/', {
+        'title': 'Lost water bottle',
+        'status': 'LOST',
+        'category': 'Bottle',
+        'location': 'Main Library',
+        'contact_phone': '9876543210',
+    })
+
+    assert response.status_code == 200
+    assert Item.objects.filter(title='Lost water bottle').count() == 0
+
+
+@pytest.mark.django_db
+def test_admin_dashboard_keeps_spatial_overview(seed_base):
+    client = APIClient()
+    client.force_login(seed_base['security'])
+
+    response = client.get('/dashboard/')
+
+    assert response.status_code == 200
+    assert b'Activity across campus' in response.content
+    assert b'Schematic view' in response.content

@@ -1,22 +1,27 @@
 {% for item in page_obj %}
-  <a class="item-card" href="{% url 'item_detail' item.id %}">
-    {% if item.image %}
-      <img class="item-img" src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
-    {% else %}
-      <div class="item-img-placeholder">{{ item.category.name }}</div>
-    {% endif %}
+  <article class="item-card">
+    <a class="item-image-link" href="{% url 'item_detail' item.id %}" aria-label="View {{ item.title }}">
+      {% if item.image %}
+        <img class="item-img" src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+      {% else %}
+        <div class="item-img-placeholder">{{ item.category.name }}</div>
+      {% endif %}
+    </a>
     <div class="item-body">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="badge {% if item.status == 'FOUND' %}badge-found{% elif item.status == 'LOST' %}badge-lost{% elif item.status == 'CLAIMED' %}badge-claimed{% elif item.status == 'HANDED_OVER' %}badge-handed{% else %}badge-disposed{% endif %}">
+        <span class="badge {% if item.status == 'FOUND' %}badge-found{% elif item.status == 'LOST' %}badge-lost{% elif item.status == 'CLAIMED' %}badge-claimed{% elif item.status == 'HANDED_OVER' or item.status == 'RECOVERED' %}badge-handed{% else %}badge-disposed{% endif %}">
           {{ item.get_status_display }}
         </span>
         <span class="mono muted">{{ item.timestamp|date:"M d, H:i" }}</span>
       </div>
-      <div class="item-title">{{ item.title }}</div>
+      <a class="item-title item-detail-link" href="{% url 'item_detail' item.id %}">{{ item.title }}</a>
       <p class="muted" style="font-size:13.5px;flex:1;">{{ item.public_description|truncatechars:100 }}</p>
       <div class="mono" style="color:var(--cobalt);margin-top:6px;">{{ item.location.full_label }}</div>
+      {% if item.contact_phone and item.status != 'HANDED_OVER' and item.status != 'RECOVERED' and item.status != 'DISPOSED' %}
+      <p class="item-contact">Contact: <a href="tel:{{ item.contact_phone|cut:' ' }}">{{ item.contact_phone }}</a></p>
+      {% endif %}
     </div>
-  </a>
+  </article>
 {% empty %}
   <div class="card-box" style="grid-column:1 / -1;">
     <p class="muted">No items match your current filters.</p>

@@ -1,0 +1,34 @@
+(() => {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-theme-toggle]');
+
+  function updateButton(button) {
+    const isLight = root.dataset.theme === 'light';
+    button.setAttribute('aria-pressed', String(isLight));
+    button.setAttribute('aria-label', `Switch to ${isLight ? 'dark' : 'light'} mode`);
+    button.querySelector('.theme-toggle-label').textContent = `${isLight ? 'Dark' : 'Light'} mode`;
+  }
+
+  buttons.forEach((button) => {
+    updateButton(button);
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      buttons.forEach(updateButton);
+      localStorage.setItem('m-campus-theme', root.dataset.theme);
+      window.dispatchEvent(new Event('themechange'));
+    });
+  });
+
+  const profileMenu = document.querySelector('[data-profile-menu]');
+  if (profileMenu) {
+    document.addEventListener('pointerdown', (event) => {
+      if (!profileMenu.contains(event.target)) profileMenu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && profileMenu.open) {
+        profileMenu.open = false;
+        profileMenu.querySelector('summary').focus();
+      }
+    });
+  }
+})();
