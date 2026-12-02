@@ -15,6 +15,7 @@ env/
 
 # Uploaded media files
 /media/
+/staticfiles/
 
 # Environment / secrets
 .env

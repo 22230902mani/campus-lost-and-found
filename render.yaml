@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: campus-lost-and-found
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn campus_lf.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost,127.0.0.1
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: PRIVATE_DETAIL_KEY
+        sync: false
+      - key: USE_NEON_OBJECT_STORAGE
+        value: "1"
+      - key: NEON_MEDIA_BUCKET
+        value: campus-media
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
